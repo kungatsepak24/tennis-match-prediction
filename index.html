@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tennis Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231d5b94'/%3E%3Cpath d='M6 11h20M6 21h20' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<script>if(/player=/.test(location.hash))location.replace("players.html"+location.search+location.hash);/* links from before the home page existed */
+(d=>{d.theme=(()=>{try{return localStorage.getItem("courtside-theme")}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+/* the top bar wears the surface the tour is on: hard, clay from April, grass from the second week of June, hard from mid-July */
+const t=new Date(),n=(t.getMonth()+1)*100+t.getDate();d.swing=n<401?"Hard":n<608?"Clay":n<714?"Grass":"Hard"})(document.documentElement.dataset)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.open{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:56px;padding-top:34px;align-items:start}
+.open h1{max-width:20ch}
+.open .deck{color:var(--ink-2);font-size:16px;max-width:64ch;margin:8px 0 4px}
+.open aside h2{padding-top:8px;margin-bottom:12px}
+.race{position:relative;margin-top:14px}
+.race svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.race path{fill:none;stroke-linejoin:round;stroke:var(--line-2);stroke-width:1.6}
+.race path.k{stroke:var(--ink);stroke-width:3}
+.race path.r{stroke:var(--ink-3);stroke-width:2}
+.race .grid{stroke:var(--line);stroke-width:1}
+.race text{font:400 12.5px var(--font);fill:var(--ink-2)}
+.race .ax{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.race .lb{font-weight:500;fill:var(--ink-2);cursor:pointer}.race .lb.k{font-weight:800;fill:var(--ink)}
+.race .lb:hover{text-decoration:underline}
+.race .cur{stroke:var(--ink);stroke-width:1}
+.race .on path:not(.hi){opacity:.35}
+.race path.hi{stroke:var(--ink);stroke-width:3}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line-2);border-radius:4px;padding:8px 11px;font-size:13px;line-height:1.55;min-width:158px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tip b{display:block;font-weight:700}
+.tip div{display:flex;justify-content:space-between;gap:14px}
+.rk .n{font-weight:700;width:34px;text-align:left}
+.rk .mv{width:44px;text-align:left;font-size:13px;font-weight:600}
+.rk .pt{font-weight:700}
+.rk .st{width:28px;padding:0 0 0 4px}
+.under{display:flex;gap:8px 22px;flex-wrap:wrap;padding-top:12px}
+@media (max-width:1040px){.open{grid-template-columns:minmax(0,1fr)}.open aside{padding-top:26px}}
+@media (max-width:760px){.open{padding-top:24px}.rk .f,.rk .ti{display:none}.rk th:nth-child(1){width:34px}.rk th:nth-child(2){width:42px}.rk th:nth-child(5){width:58px}.rk th:nth-child(7){width:60px}.rk th:nth-child(8){width:32px}.rk td.st{padding:0;text-align:right}}
+@media (max-width:420px){.rk .av{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Tennis Pro</a>
+  <nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="players.html">Players</a><a href="tournaments.html">Tournaments</a><a href="predict.html">Predict</a></nav>
+  <div class="find" role="search"><input class="field" id="q" placeholder="Player or tournament" autocomplete="off" aria-label="Find a player or tournament"><kbd aria-hidden="true">/</kbd><div class="menu" id="results" role="listbox"></div></div>
+  <button class="icon" id="theme" type="button"></button>
+</div></header>
+<main id="main">
+  <div class="wrap">
+    <section class="open">
+      <div><h1 id="lead"></h1><p class="deck" id="deck"></p><div class="race" id="race"></div></div>
+      <aside><h2>About this site</h2>
+        <p class="note" style="font-size:15px;line-height:1.55">A data science project on 20 seasons of men's tennis. A model learns from past matches and gives each player's chance of winning.</p>
+        <p class="note" style="font-size:15px;line-height:1.55">The open data it uses ends on 7 June 2026, after Roland Garros, so rankings and records are from that day.</p>
+        <p style="margin-top:16px"><a class="btn main" href="predict.html">Predict a match</a></p>
+        <p style="margin-top:14px"><a href="https://github.com/kungatsepak24/tennis-match-prediction">Read the code and method on GitHub</a></p></aside>
+    </section>
+    <div class="cols">
+      <section class="sec" aria-labelledby="rkH">
+        <header><h2 id="rkH">Rankings <span class="dim sm" id="rkD" style="font-weight:400;letter-spacing:0;margin-left:6px"></span></h2>
+          <div class="tools"><div class="seg" id="who" role="group" aria-label="Players shown"></div><select class="btn" id="nat" aria-label="Country"></select></div></header>
+        <div id="ranks"></div>
+      </section>
+      <div>
+        <section class="sec"><header><h2>Latest finals</h2></header><div id="finals"></div></section>
+        <section class="sec"><header><h2>Best form</h2><span class="dim sm" id="formD"></span></header><div id="form"></div></section>
+      </div>
+    </div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+</main>
+
+<script src="js/site.js"></script>
+<script>
+const { $, esc, fmt, avatar, playerHref, surname, cc, follow } = UI;
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f} is missing`); return r.json(); });
+let BYID = {}, H = null;
+const S = { key: "rank", desc: false, all: false, who: "", nat: "" };
+UI.theme($("#theme"));
+
+// ---------- the race for No. 1 ----------
+const mon = d => new Date(d + "T12:00").toLocaleDateString("en-GB", { month: "long" });
+function lead(){
+  const [a, b] = H.ranking, A = BYID[a.id].name, over = +H.ranking_date.slice(5, 7) >= 11 && H.ranking_date.slice(0, 4) === String(H.season);
+  $("#lead").textContent = over ? `${surname(A)} ends ${H.season} as No. 1` : `${surname(A)} led the rankings in June 2026`;
+  const { dates, points } = H.race, ids = Object.keys(points), top = i => ids.reduce((m, id) => (points[id][i] ?? 0) > (points[m][i] ?? 0) ? id : m);
+  let i = dates.length - 1; while (i > 0 && top(i - 1) === a.id) i--;
+  let t = `${fmt(a.points)} points, ${a.points === b.points ? "level with" : `${fmt(a.points - b.points)} ahead of`} ${BYID[b.id].name}.`;
+  if (i > 0 && top(dates.length - 1) === a.id) { const p = top(i - 1), best = Math.max(...points[p].map(x => x ?? 0));
+    t += ` ${surname(A)} went top on ${UI.day(dates[i], false)}, after ${surname(BYID[p].name)} fell back from a peak of ${fmt(best)} in ${mon(dates[points[p].lastIndexOf(best)])}.`; }
+  $("#deck").textContent = t;
+}
+function race(){
+  const el = $("#race"), { dates, points } = H.race, W = el.clientWidth, small = W < 560, Hh = small ? 250 : 312, L = 0, R = small ? 104 : 150, T = 14, B = 44;
+  const ids = H.ranking.slice(0, 5).map(r => r.id).filter(id => points[id]), day = d => Date.parse(d), y0 = `${H.season}-01-01`, x0 = day(y0), x1 = day(dates.at(-1));
+  const max = Math.ceil(Math.max(...ids.flatMap(id => points[id].map(v => v ?? 0))) / 5000) * 5000;
+  const X = d => L + (day(d) - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - v / max) * (Hh - T - B);
+  const start = ids.reduce((m, id) => (points[id][0] ?? 0) > (points[m][0] ?? 0) ? id : m), second = ids.filter(id => id !== ids[0]).reduce((m, id) => Math.max(...points[id].map(v => v ?? 0)) > Math.max(...points[m].map(v => v ?? 0)) ? id : m);
+  const line = id => { let pen = false; return points[id].map((v, i) => { if (v == null) { pen = false; return ""; } const c = `${pen ? "L" : "M"}${X(dates[i]).toFixed(1)} ${Y(v).toFixed(1)}`; pen = true; return c; }).join(""); };
+  // names at the line ends, pushed apart where they would touch
+  const lab = ids.map(id => ({ id, y: Y(points[id].at(-1)) })).sort((p, q) => p.y - q.y);
+  for (let k = 1; k < lab.length; k++) lab[k].y = Math.max(lab[k].y, lab[k - 1].y + 17);
+  const swing = [["Hard", y0, `${H.season}-04-01`], ["Clay", `${H.season}-04-01`, `${H.season}-06-08`], ["Grass", `${H.season}-06-08`, `${H.season}-07-14`], ["Hard", `${H.season}-07-14`, dates.at(-1)]].filter(s => day(s[1]) < x1).map(s => [s[0], s[1], day(s[2]) > x1 ? dates.at(-1) : s[2]]);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" height="${Hh}" tabindex="0" role="img" aria-label="Ranking points through ${H.season} for the current top five. Use the left and right arrow keys to step through the lists.">
+    ${[0, 5000, 10000, 15000].filter(v => v <= max).map(v => `<line class="grid" x1="0" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("")}
+    ${swing.map(([s, a, b]) => `<rect data-surface="${s}" x="${X(a)}" y="${Y(0) + 4}" width="${Math.max(X(b) - X(a) - 2, 0)}" height="5" fill="var(--court)"/><text x="${small ? (X(a) + X(b)) / 2 : X(a)}" y="${Y(0) + 25}" ${small ? 'text-anchor="middle"' : ""}>${s === "Hard" && !small ? "Hard courts" : s}</text>`).join("")}
+    <g class="ls">${ids.slice().reverse().map(id => `<path data-id="${id}" class="${id === ids[0] ? "k" : id === second ? "r" : ""}" d="${line(id)}"/>`).join("")}</g>
+    ${[5000, 10000, 15000].filter(v => v <= max).map(v => `<text class="ax" x="0" y="${Y(v) - 5}">${fmt(v)}${v === max ? " points" : ""}</text>`).join("")}
+    ${lab.map(o => `<text class="lb ${o.id === ids[0] ? "k" : ""}" data-id="${o.id}" x="${W - R + 9}" y="${o.y + 4}">${esc(surname(BYID[o.id].name))}${small ? "" : ` ${fmt(points[o.id].at(-1))}`}</text>`).join("")}
+    <line class="cur" y1="${T}" y2="${Y(0)}" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  const svg = el.firstChild, tip = el.querySelector(".tip"), cur = el.querySelector(".cur"); let at = dates.length - 1;
+  const show = i => { at = Math.min(Math.max(i, 0), dates.length - 1); const x = X(dates[at]); cur.setAttribute("x1", x); cur.setAttribute("x2", x); cur.setAttribute("visibility", "visible"); tip.hidden = false;
+    tip.innerHTML = `<b>${UI.day(dates[at])}</b>` + ids.map(id => [id, points[id][at]]).sort((p, q) => (q[1] ?? 0) - (p[1] ?? 0)).map(([id, v]) => `<div><span>${esc(surname(BYID[id].name))}</span><span>${v == null ? "–" : fmt(v)}</span></div>`).join("");
+    tip.style.left = `${x > W / 2 ? x - tip.offsetWidth - 12 : x + 12}px`; };
+  const hide = () => { tip.hidden = true; cur.setAttribute("visibility", "hidden"); };
+  svg.addEventListener("pointermove", e => { const x = e.clientX - svg.getBoundingClientRect().left; if (x > W - R) return hide(); show(dates.reduce((m, d, i) => Math.abs(X(d) - x) < Math.abs(X(dates[m]) - x) ? i : m, 0)); });
+  svg.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); show(tip.hidden ? at : at + k); } });
+  svg.querySelectorAll(".lb").forEach(t => { const p = svg.querySelector(`path[data-id="${t.dataset.id}"]`), g = p.parentNode;
+    t.addEventListener("pointerenter", () => { g.classList.add("on"); p.classList.add("hi"); }); t.addEventListener("pointerleave", () => { g.classList.remove("on"); p.classList.remove("hi"); });
+    t.addEventListener("click", () => { location.href = playerHref(t.dataset.id); }); });
+}
+
+// ---------- rankings ----------
+const pctOf = r => r.w + r.l ? r.w / (r.w + r.l) : -1;
+const VAL = { rank: r => r.rank ?? 1e5, move: r => r.was == null || r.rank == null ? 0 : r.was - r.rank, name: r => UI.norm(surname(BYID[r.id].name)), won: r => pctOf(r) * 1e4 + r.w, titles: r => r.t * 1e5 + (r.points || 0), points: r => r.points || 0 };
+function ranks(){
+  const mine = follow.list().filter(id => BYID[id]), rows = H.ranking, C = {};
+  rows.forEach(r => { const c = BYID[r.id].country; if (c) C[c] = (C[c] || 0) + 1; });
+  $("#who").innerHTML = [["", "Top 100"], ["f", `Following${mine.length ? ` (${mine.length})` : ""}`]].map(([v, l]) => `<button type="button" data-v="${v}" class="${S.who === v ? "on" : ""}" aria-pressed="${S.who === v}">${l}</button>`).join("");
+  $("#nat").innerHTML = `<option value="">All countries</option>` + Object.entries(C).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c, n]) => `<option value="${esc(c)}" ${c === S.nat ? "selected" : ""}>${esc(UI.country(c))} (${n})</option>`).join("");
+  let L = S.who ? mine.map(id => rows.find(r => r.id === id) || { id, rank: BYID[id].rank, points: null, w: 0, l: 0, t: 0, form: [], out: true }) : rows.slice();
+  if (S.nat) L = L.filter(r => BYID[r.id].country === S.nat);
+  const f = VAL[S.key]; L.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (S.desc ? -1 : 1) || (a.rank ?? 1e5) - (b.rank ?? 1e5); });
+  const n = L.length, cut = !S.all && !S.who && !S.nat ? 25 : 100, h = UI.th;
+  const mv = r => { const d = VAL.move(r); return d ? `<span class="${d > 0 ? "up" : "down"}" title="Was No. ${r.was}">${d > 0 ? "▲" : "▼"} ${Math.abs(d)}</span>` : ""; };
+  $("#ranks").innerHTML = n ? `<table class="t rk fix"><thead><tr>${h(S, "rank", "No.", "l", false)}${h(S, "move", `<span title="Places gained or lost in four weeks">4 wk</span>`, "l")}${h(S, "name", "Player", "l", false)}<th class="f">Last 10</th>${h(S, "won", `${H.season}`)}${h(S, "titles", "Titles", "ti")}${h(S, "points", "Points")}<th><span class="vh">Follow</span></th></tr></thead><tbody>${L.slice(0, cut).map(r => { const p = BYID[r.id];
+    return `<tr><td class="n">${r.rank ?? "–"}</td><td class="mv">${mv(r)}</td><td class="l"><div class="who">${avatar(r.id, p.name, p.photo)}<a href="${playerHref(r.id)}">${UI.nameFit(p.name)}</a>${cc(p.country)}</div></td>
+      <td class="f">${r.form.length ? UI.form(r.form) : ""}</td><td>${r.out ? "–" : `${r.w}–${r.l}`}</td><td class="ti">${r.t || ""}</td><td class="pt">${fmt(r.points)}</td><td class="st">${follow.btn(r.id, p.name)}</td></tr>`; }).join("")}</tbody></table>
+    <div class="under">${n > cut || S.all && !S.who && !S.nat ? `<button class="linkbtn" id="more" type="button">${S.all ? "Show the top 25" : "Show all 100"}</button>` : ""}<a class="linkbtn" href="players.html">All ${fmt(Object.keys(BYID).length)} players since 2007</a></div>`
+    : `<p class="empty">${S.who ? `You aren't following anyone${S.nat ? " from this country" : ""} yet. Press the star beside a player to keep them here.` : "Nobody from this country is in the top 100."}</p>`;
+}
+UI.onSort($("#ranks"), S, ranks);
+$("#ranks").addEventListener("click", e => { if (e.target.id === "more") { S.all = !S.all; ranks(); if (!S.all) $("#rkH").scrollIntoView({ block: "center" }); } });
+$("#who").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.who = b.dataset.v; ranks(); } });
+$("#nat").addEventListener("change", e => { S.nat = e.target.value; ranks(); });
+document.addEventListener("follow", () => { if (S.who) ranks(); else { const n = follow.list().length, b = $("#who button:last-child"); b.textContent = `Following${n ? ` (${n})` : ""}`; } });
+
+function form(){
+  const L = H.ranking.filter(r => r.lately[0] + r.lately[1] >= 10).map(r => ({ ...r, pct: r.lately[0] / (r.lately[0] + r.lately[1]) })).sort((x, y) => y.pct - x.pct || y.lately[0] - x.lately[0]).slice(0, 8);
+  $("#formD").textContent = `Since ${UI.day(H.form_from, false)}, 10 matches or more`;
+  $("#form").innerHTML = L.length ? `<table class="t"><thead><tr><th class="l">Player</th><th>Rank</th><th>Won–lost</th><th>Won</th></tr></thead><tbody>${L.map(r => { const p = BYID[r.id];
+    return `<tr><td class="l"><div class="who"><a href="${playerHref(r.id)}">${UI.nameFit(p.name)}</a></div></td><td>${r.rank}</td><td>${r.lately[0]}–${r.lately[1]}</td><td><b>${Math.round(r.pct * 100)}%</b></td></tr>`; }).join("")}</tbody></table>` : `<p class="empty">Nobody in the top 100 has played 10 matches in this period.</p>`;
+}
+function finals(){
+  const side = id => ({ name: BYID[id]?.name || "Unlisted player", href: playerHref(id), country: BYID[id]?.country });
+  $("#finals").innerHTML = H.finals.slice(0, 6).map(f => `<div class="item"><div class="meta"><i class="sf" data-surface="${esc(f.surface || "")}"></i>${f.slug ? `<a href="tournaments.html#t=${f.slug}&y=${f.season}">${esc(f.tournament)}</a>` : esc(f.tournament)}<span class="end">${UI.day(f.date, false)}</span></div>${UI.board(side(f.winner), side(f.loser), f.score)}</div>`).join("");
+}
+
+Promise.all([get("data/home.json"), get("data/players.json"), get("data/tournaments.json")]).then(([h, p, t]) => {
+  H = h; p.players.forEach(x => BYID[x.id] = x);
+  UI.globalSearch(() => p.players, id => { location.href = playerHref(id); });
+  $("#rkD").textContent = `ATP list of ${UI.day(H.ranking_date)}`;
+  lead(); race(); ranks(); form(); finals();
+  let w = innerWidth, z; addEventListener("resize", () => { clearTimeout(z); z = setTimeout(() => { if (innerWidth !== w) { w = innerWidth; race(); } }, 120); });
+  $("#foot").innerHTML = `<span>Results up to 7 June 2026. Match dates are estimated from each tournament's start date.</span><span>Match data by <a href="https://www.tennisabstract.com/">Jeff Sackmann / Tennis Abstract</a>, adapted, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="credits.html">Data and photo credits</a>.</span>`;
+}).catch(err => { $("#main").innerHTML = UI.failed("The player data", err); });
+</script>
+</body>
+</html>

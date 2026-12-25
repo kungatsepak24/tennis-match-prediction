@@ -1,0 +1,4 @@
+The files in this folder are adapted from data by Jeff Sackmann / Tennis Abstract (https://www.tennisabstract.com/)
+and the Match Charting Project (https://github.com/JeffSackmann/tennis_MatchChartingProject).
+Changes: matches were combined, summarised and used to compute ratings; match dates are estimates.
+Licence: CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/ (credit, non-commercial, share alike).

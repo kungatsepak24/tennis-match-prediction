@@ -1,0 +1,212 @@
+/* Tennis Pro, shared by every page.
+   The model is tennis's own paperwork: draw sheets, orders of play, scoreboard rows. Scores sit in set columns,
+   countries use three-letter codes, tables are compact and sortable. Greys are neutral; the only strong colour is a
+   court surface (blue hard, red clay, green grass), and the top bar wears the surface the tour is playing on now. */
+:root{
+  --bg:#fff; --sunk:#f1f2f2; --hover:#f6f7f7; --ink:#17191b; --ink-2:#52575c; --ink-3:#686e73; --line:#dfe1e3; --line-2:#b4b9bd;
+  --hard:#1d5b94; --clay:#ad4a22; --grass:#3c7a3b; --carpet:#6b5590;
+  --up:#17703f; --down:#b3282d; --live:#c8202f; --pa:#17191b; --pb:#c47a12; --focus:#1d5b94;
+  --font:Archivo,"Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#161718; --sunk:#212325; --hover:#1c1e1f; --ink:#ededec; --ink-2:#b0b4b8; --ink-3:#92989d; --line:#303336; --line-2:#585d62;
+  --hard:#3f7fbd; --clay:#c4623a; --grass:#569a53; --carpet:#8d77b5;
+  --up:#6cc78f; --down:#f0888a; --live:#f0646e; --pa:#ededec; --pb:#dd9a3a; --focus:#8fc0ee; color-scheme:dark;
+}
+[data-surface="Hard"],[data-swing="Hard"] .top{--court:var(--hard)}
+[data-surface="Clay"],[data-swing="Clay"] .top{--court:var(--clay)}
+[data-surface="Grass"],[data-swing="Grass"] .top{--court:var(--grass)}
+[data-surface="Carpet"],[data-swing="Carpet"] .top{--court:var(--carpet)}
+:root[data-theme="dark"][data-swing="Hard"] .top{--court:#1a4a78}:root[data-theme="dark"][data-swing="Clay"] .top{--court:#823516}:root[data-theme="dark"][data-swing="Grass"] .top{--court:#2b5c2b}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--font);font-variant-numeric:tabular-nums lining-nums;min-height:100vh;-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+h1,h2,h3,h4,p,dl,dd,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+[hidden]{display:none!important}
+sup{font-size:.68em;line-height:0;font-weight:500}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip{position:absolute;left:-999px;top:8px;z-index:60;background:var(--bg);color:var(--ink);padding:8px 14px}
+.skip:focus{left:16px}
+
+h1{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.012em}
+h3{font-size:15px;line-height:1.3;font-weight:700}
+.dim{color:var(--ink-2)} .sm{font-size:13px}
+.note{font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:66ch;margin-top:12px}
+.empty{color:var(--ink-2);padding:14px 0}
+.up{color:var(--up)} .down{color:var(--down)}
+.sh{display:none}
+.cc{font-size:12px;font-weight:500;letter-spacing:.02em;color:var(--ink-3);margin-left:6px}
+.sf{display:inline-block;width:9px;height:9px;background:var(--court,var(--line-2));flex:none}
+
+/* ---- top bar ---- */
+.top{background:var(--court);color:#fff;position:sticky;top:0;z-index:30}
+.top .wrap{display:flex;align-items:stretch;gap:28px;height:54px}
+.brand{font-size:18px;font-weight:800;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;display:flex;align-items:center}
+.top nav{display:flex;gap:22px}
+.top nav a{display:flex;align-items:center;gap:6px;text-decoration:none;font-weight:500;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.top nav a:hover{border-bottom-color:rgba(255,255,255,.5)}
+.top nav a[aria-current]{border-bottom-color:#fff;font-weight:700}
+.top :focus-visible{outline-color:#fff}
+.find{position:relative;margin-left:auto;align-self:center;width:min(310px,30vw)}
+.find .field{height:36px;border:0;background:rgba(0,0,0,.2);color:#fff;padding-right:34px}
+.find .field::placeholder{color:rgba(255,255,255,.88)}
+.find .field:focus{background:#fff;color:#17191b;outline:0}.find .field:focus::placeholder{color:#686e73}
+.find kbd{position:absolute;right:8px;top:8px;font:500 12px/19px var(--font);width:20px;text-align:center;border:1px solid rgba(255,255,255,.5);border-radius:3px;pointer-events:none}
+.find .field:focus~kbd{display:none}
+.icon{align-self:center;width:36px;height:36px;border:0;background:none;display:grid;place-items:center;margin:0 -8px 0 -14px;border-radius:4px}
+.icon:hover{background:rgba(0,0,0,.18)}
+.icon svg{width:19px;height:19px}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--live);display:inline-block;flex:none}
+.top .ldot{background:#fff;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---- controls ---- */
+.field{width:100%;height:40px;border:1px solid var(--line-2);background:var(--bg);border-radius:4px;padding:0 12px}
+.field::placeholder{color:var(--ink-3);opacity:1}
+.menu{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;min-width:300px;background:var(--bg);color:var(--ink);border:1px solid var(--line-2);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:400px;overflow:auto;display:none;padding:4px 0}
+.menu.open{display:block}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;border:0;background:none;padding:6px 12px;text-align:left}
+.menu button:hover,.menu button.act{background:var(--sunk)}
+.menu small{color:var(--ink-2);margin-left:auto;font-size:13px;white-space:nowrap}
+.menu p{padding:10px 12px;color:var(--ink-2);font-size:14px}
+.btn{height:36px;border:1px solid var(--line-2);background:var(--bg);border-radius:4px;padding:0 13px;font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default;border-color:var(--line-2)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.sq{width:36px;padding:0}
+.btn svg{width:16px;height:16px}
+select.btn,select.pick{appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:right 17px center,right 12px center;background-repeat:no-repeat}
+.linkbtn{border:0;background:none;padding:4px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.linkbtn:hover{text-decoration-thickness:2px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-left:1px solid var(--line-2);background:var(--bg);height:34px;padding:0 13px;font-size:14px;font-weight:500;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--sunk)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button[data-surface].on{background:var(--court);color:#fff}
+.seg button:focus-visible{outline-offset:-3px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.star{border:0;background:none;width:28px;height:28px;padding:0;display:inline-grid;place-items:center;color:var(--line-2);border-radius:4px;flex:none}
+.star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.star:hover{color:var(--ink)}
+.star[aria-pressed="true"]{color:var(--pb)}.star[aria-pressed="true"] svg{fill:currentColor}
+.btn.star{width:auto;border:1px solid var(--line-2);background:var(--bg);height:36px;display:inline-flex;color:var(--ink);padding:0 13px}
+.btn.star[aria-pressed="true"] svg{color:var(--pb)}
+
+/* ---- layout ---- */
+main{display:block;padding-bottom:8px}
+.sec{padding-top:40px;min-width:0}
+.sec>header,.shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:56px;align-items:start}
+.av{width:28px;height:28px;border-radius:3px;flex:none;background:var(--sunk);overflow:hidden;display:inline-grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink-2)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.av.l{width:44px;height:44px;font-size:15px}
+
+/* ---- tables ---- */
+table{border-collapse:collapse;width:100%}
+.t th{font-size:13px;font-weight:500;color:var(--ink-2);text-align:right;padding:7px 10px;border-bottom:1px solid var(--ink);white-space:nowrap;background:var(--bg)}
+.t td{padding:0 10px;height:40px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.t th:first-child,.t td:first-child{padding-left:0}.t th:last-child,.t td:last-child{padding-right:0}
+.t .l{text-align:left}
+.t.fix thead th{position:sticky;top:54px;z-index:5}
+.t tbody tr:hover td{background:var(--hover)}
+.t tr.now td{background:var(--sunk)}
+.t td b,.t td strong{font-weight:600}
+.t td a{text-decoration:none}.t td a:hover{text-decoration:underline}
+.t .who{display:flex;align-items:center;gap:10px;min-width:0}
+.t .who a{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.t th button{border:0;background:none;padding:0;font:inherit;color:inherit;white-space:nowrap}
+.t th button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.t th[aria-sort] button{color:var(--ink);font-weight:700}
+.t th[aria-sort] button::after{content:"";display:inline-block;margin-left:5px;border:4px solid transparent;vertical-align:middle}
+.t th[aria-sort="ascending"] button::after{border-bottom-color:currentColor;margin-top:-5px}
+.t th[aria-sort="descending"] button::after{border-top-color:currentColor;margin-bottom:-5px}
+
+/* ---- a match the way a scoreboard shows it: one row a player, one column a set ---- */
+.sb{display:grid;gap:1px;font-size:14.5px;line-height:23px}
+.sb .r{display:flex;align-items:center;min-width:0;color:var(--ink-2)}
+.sb .r.w{color:var(--ink);font-weight:700}
+.sb .r a,.sb .r .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.sb .r a:hover{text-decoration:underline}
+.sb .sd{font-size:12px;font-weight:400;color:var(--ink-3);margin-left:5px;flex:none}
+.sb .g{margin-left:auto;display:flex;flex:none;padding-left:10px}
+.sb .g span{width:23px;text-align:center;position:relative}
+.sb .g span:not(.x){color:var(--ink);font-weight:700}
+.sb .g .x{color:var(--ink-2);font-weight:400}
+.sb sup{position:absolute;top:8px;font-size:10px;margin-left:1px}
+.sb .cc{font-weight:400}
+.sb em{font-style:normal;font-size:12.5px;color:var(--ink-2)}
+/* scores in a line, sets lined up under each other */
+.sets{display:inline-flex;gap:0}
+.sets .set{width:43px;text-align:left}
+.set{white-space:nowrap}
+
+.item{padding:11px 0;border-bottom:1px solid var(--line)}
+.item:first-of-type{border-top:1px solid var(--ink)}
+.meta{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:7px;min-width:0}
+.meta a{text-decoration:none}.meta a:hover{text-decoration:underline}
+.meta .end{margin-left:auto;white-space:nowrap}
+
+/* recent matches: up is a win, down a loss */
+.fm{display:inline-flex;gap:2px;height:18px;vertical-align:middle}
+.fm i{width:4px;height:9px;background:var(--ink)}
+.fm i.l{align-self:flex-end;background:var(--line-2)}
+/* two players side by side */
+.split{display:flex;gap:2px;height:10px}
+.split i{transition:flex-grow .3s;min-width:2px}
+.split i:first-child{background:var(--pa)}.split i:last-child{background:var(--pb)}
+.pv{display:flex;justify-content:space-between;font-weight:700;margin-top:5px}
+.cmp td{padding:7px 0;border-bottom:1px solid var(--line);text-align:center;color:var(--ink-2);font-size:14px}
+.cmp td:first-child,.cmp td:last-child{width:96px;font-size:15px}
+.cmp td:first-child{text-align:left}.cmp td:last-child{text-align:right}
+.cmp td.best{color:var(--ink);font-weight:700}
+
+:root[data-theme="dark"] .seg [data-surface="Hard"]{--court:#2f6aa3}:root[data-theme="dark"] .seg [data-surface="Clay"]{--court:#a8492a}:root[data-theme="dark"] .seg [data-surface="Grass"]{--court:#3c7a3b}
+
+/* ---- today's matches, under the top bar ---- */
+.today{border-bottom:1px solid var(--line);background:var(--sunk)}
+.today .wrap{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:thin}
+.today .t0{flex:none;font-weight:700;display:flex;align-items:center;gap:7px;padding-right:20px;font-size:14px}
+.today .m{flex:none;width:196px;padding:8px 14px;border-left:1px solid var(--line);text-decoration:none;font-size:13.5px;line-height:19px}
+.today .m:hover{background:var(--bg)}
+.today .m small{font-size:12px;color:var(--ink-2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today .m div{display:flex;gap:6px;align-items:center}
+.today .m div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today .m div b{margin-left:auto;white-space:pre;font-weight:500}.today .m div b+b{margin-left:4px;font-weight:700}
+.today .m .win{font-weight:700}
+.srv{width:7px;height:7px;border-radius:50%;background:var(--pb);flex:none}
+
+.foot{margin-top:64px;border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--ink-2);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 56px}
+
+@media (max-width:1040px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  html{scroll-padding-top:16px}
+  .wrap{padding:0 16px}
+  .top{position:static}
+  .top .wrap{flex-wrap:wrap;height:auto;gap:0 12px;padding-top:8px}
+  .top nav{order:4;width:100%;justify-content:space-between;gap:0;height:44px}
+  .top nav a{font-size:14.5px}
+  .find{flex:1;width:auto;margin-left:8px}.find kbd{display:none}.find .field{height:40px;padding-right:12px;font-size:16px}
+  .fl{display:none}.sh{display:inline}
+  .find .menu{left:auto;right:-40px;width:min(340px,calc(100vw - 32px))}
+  .icon{margin:0 -8px 0 0}
+  .t.fix thead th{top:0}
+  .t.fix{table-layout:fixed}.t.fix td.l{overflow:hidden;text-overflow:ellipsis}
+  h1{font-size:27px}
+  .sec{padding-top:32px}
+  .t td{height:44px}.t th,.t td{padding-left:6px;padding-right:6px}
+  .foot{grid-template-columns:1fr;margin-top:44px}
+  .btn,.btn.star,.seg button{height:40px}.btn.sq{width:40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.top,.today,.tools,.foot{display:none}}

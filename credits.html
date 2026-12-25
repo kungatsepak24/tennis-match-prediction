@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits | Tennis Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231d5b94'/%3E%3Cpath d='M6 11h20M6 21h20' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<script>(d=>{d.theme=(()=>{try{return localStorage.getItem("courtside-theme")}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+/* the top bar wears the surface the tour is on: hard, clay from April, grass from the second week of June, hard from mid-July */
+const t=new Date(),n=(t.getMonth()+1)*100+t.getDate();d.swing=n<401?"Hard":n<608?"Clay":n<714?"Grass":"Hard"})(document.documentElement.dataset)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.cr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin-top:22px}
+.cr div{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.cr small{display:block;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+@media (max-width:760px){.cr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Tennis Pro</a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="players.html">Players</a><a href="tournaments.html">Tournaments</a><a href="predict.html">Predict</a></nav>
+  <div class="find" role="search"><input class="field" id="q" placeholder="Player or tournament" autocomplete="off" aria-label="Find a player or tournament"><kbd aria-hidden="true">/</kbd><div class="menu" id="results" role="listbox"></div></div>
+  <button class="icon" id="theme" type="button"></button>
+</div></header>
+<main class="wrap" id="main">
+  <section style="padding-top:34px"><h1>Credits</h1>
+    <p class="note"><b>Match data:</b> results, rankings and player details come from Jeff Sackmann / <a href="https://www.tennisabstract.com/">Tennis Abstract</a>, through <a href="https://huggingface.co/datasets/Aneeshers/tennis-sackmann-archive">this archive</a>. Shot types come from the <a href="https://github.com/JeffSackmann/tennis_MatchChartingProject">Match Charting Project</a>. Both are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. The data was combined and summarised for this site, and the files in this site's data folder are under the same licence.</p>
+    <p class="note"><b>Dates:</b> the data gives the day each tournament started, so the date of each match is an estimate, usually within a day. Davis Cup matches are not included.</p>
+    <p class="note"><b>This site</b> is a non-commercial data science project. It has no link with the ATP, the players or any tournament, and it is not betting advice. The code is on <a href="https://github.com/kungatsepak24/tennis-match-prediction">GitHub</a>.</p>
+    <h2 style="margin-top:34px">Player photos</h2>
+    <p class="note">These are by photographers who share their work on Wikimedia Commons. Each was cropped and had its background removed for this site, and the edited versions carry the same licence as the originals.</p></section>
+  <div class="cr" id="list"></div>
+  <footer class="foot"><span>Players without a free photo show their initials.</span><span><a href="index.html">Back to the home page</a></span></footer>
+</main>
+<script src="js/site.js"></script>
+<script>
+const { $, esc } = UI;
+UI.theme($("#theme"));
+fetch("data/players.json").then(r => r.json()).then(d => UI.globalSearch(() => d.players, id => { location.href = UI.playerHref(id); }));
+fetch("img/players/credits.json").then(r => r.json()).then(C => {
+  $("#list").innerHTML = Object.entries(C).sort((a, b) => a[1].player.localeCompare(b[1].player)).map(([id, c]) => `<div>${UI.avatar(id, c.player, true)}<span><b>${esc(c.player)}</b><small><a href="${esc(c.page)}">${esc(c.title)}</a> by ${esc(c.artist)}, <a href="${esc(c.licurl)}">${esc(c.lic)}</a></small></span></div>`).join("");
+}).catch(() => { $("#list").innerHTML = `<p class="empty">The list of credits didn't load. Reload the page to try again.</p>`; });
+</script>
+</body>
+</html>
