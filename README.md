@@ -4,6 +4,8 @@ How well can we predict who wins a men's professional tennis match before it sta
 
 This project collects 20 seasons of ATP results, explores them, builds a prediction model, and puts the predictions on a website with live scores.
 
+**[Open the website](https://kungatsepak24.github.io/tennis-match-prediction/)** (public version, with data to 7 June 2026)
+
 **Short answer:** the model picks **66.8%** of winners on 11,837 matches from 2024 to 2026 that it did not learn from. Always picking the better-ranked player gets 63.5%. When the model says 75%, the favourite wins about 75% of the time.
 
 <img src="docs/accuracy.png" alt="Matches predicted correctly from 2024 to 2026: better-ranked player 63.5%, Elo rating 64.5%, Elo with surface and format 65.2%, full model 66.8%, gradient boosting 66.8%" width="760">
@@ -46,6 +48,11 @@ Both are saved with their charts, so they can be read without running anything.
 ## The website
 
 Player profiles, tournament draws, live scores with predictions, and a page to predict any match-up.
+
+There are two versions:
+
+- **[The public site](https://kungatsepak24.github.io/tennis-match-prediction/)** uses only data and photos with open licences. That data ends on 7 June 2026, match dates are estimates, and there are no live scores. Its model was retrained on this data and picks 67.4% of winners on 6,758 matches from 2024 to June 2026, against 64.2% for ranking. These are different matches from the ones above, so the two results can't be compared directly.
+- **The full site** runs on your own computer and adds live scores and newer results.
 
 <img src="docs/website.png" alt="The Roland Garros page, showing the 2026 draw from the quarter-finals, past finals and best records" width="760">
 
@@ -97,6 +104,16 @@ Step 2 removes 1,910 of 153,045 matches and lists each one in `espn_data/duplica
 python3 remove_duplicates.py --check
 ```
 
+### Build the public site
+
+This needs the Tennis Abstract and Match Charting Project files, and the Wikimedia photos. It takes about six minutes and writes the finished pages to `site` inside the folder you name.
+
+```bash
+python3 build_public_site.py --work ../tennis-public
+```
+
+The result is published from the `gh-pages` branch.
+
 ## Data
 
 The main table has 59,078 men's singles matches from 2007 to 2026. The data files are not part of the code because of their size and licences.
@@ -134,8 +151,10 @@ espn_data/            match data and saved model results
 external/             data from other sources
 predict_*.py          ratings, win model and score model
 match_results.py      corrects wrong winners in the source data
+build_public_site.py  builds the public site from open data
+public_pages.py       prepares the pages for the public site
 ```
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE), so you can reuse it if you keep the copyright notice. The match data and player photos are not covered. They belong to their owners and keep the terms listed under [Data](#data).
+The code is under the [MIT licence](LICENSE), so you can reuse it if you keep the copyright notice. The match data and player photos are not covered, including those on the `gh-pages` branch. They belong to their owners and keep the terms listed under [Data](#data).
