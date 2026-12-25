@@ -135,3 +135,7 @@ external/             data from other sources
 predict_*.py          ratings, win model and score model
 match_results.py      corrects wrong winners in the source data
 ```
+
+## Licence
+
+The code is under the [MIT licence](LICENSE), so you can reuse it if you keep the copyright notice. The match data and player photos are not covered. They belong to their owners and keep the terms listed under [Data](#data).
