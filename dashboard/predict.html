@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predict a match | Tennis Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231d5b94'/%3E%3Cpath d='M6 11h20M6 21h20' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<script>(d=>{d.theme=(()=>{try{return localStorage.getItem("courtside-theme")}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+/* the top bar wears the surface the tour is on: hard, clay from April, grass from the second week of June, hard from mid-July */
+const t=new Date(),n=(t.getMonth()+1)*100+t.getDate();d.swing=n<401?"Hard":n<608?"Clay":n<714?"Grass":"Hard"})(document.documentElement.dataset)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.top1{padding-top:30px}.top1 p{color:var(--ink-2);margin-top:6px}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:10px;margin-top:18px;max-width:760px}
+.picker{position:relative}.picker .field{font-weight:600;height:42px}.setup .btn{height:42px;width:40px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.opts label{font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px}.opts label .btn{color:var(--ink);font-weight:500}
+.verdict{margin-top:26px;border-top:1px solid var(--ink);padding-top:18px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+.side{display:flex;align-items:center;gap:14px;min-width:0}.side:last-child{flex-direction:row-reverse;text-align:right}
+.side .av{width:56px;height:56px;font-size:18px}.side .nm{min-width:0}.side b{font-size:18px;font-weight:700;line-height:1.25;display:block}.side a{text-decoration:none}.side a:hover{text-decoration:underline}.side small{color:var(--ink-2);font-size:13px}
+.side strong{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.verdict .split{height:14px}
+.call{margin-top:14px;font-size:16px;color:var(--ink-2);max-width:80ch}.call b{color:var(--ink)}
+.warn{margin-top:6px;font-size:14px;color:var(--ink-2);max-width:80ch}
+.why{display:grid}
+.why .top0,.wr{display:grid;grid-template-columns:minmax(0,1fr) 176px minmax(0,1fr);align-items:center;gap:12px}
+.why .top0{font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--ink);padding-bottom:7px}.why .top0 span:first-child{text-align:right}
+.wr{min-height:34px;border-bottom:1px solid var(--line)}
+.wr .lab{text-align:center;font-size:14px;line-height:1.25}.wr div{display:flex;align-items:center;gap:8px}.wr .lab{display:block}.wr .l{justify-content:flex-end}
+.wr i{height:12px;min-width:2px}.wr .l i{background:var(--pa)}.wr .rr i{background:var(--pb)}.wr em{font-style:normal;font-weight:700;font-size:14px}
+.sets2{display:grid;gap:7px}.sets2 div{display:grid;grid-template-columns:172px minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:14.5px}
+.sets2 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sets2 i{display:block;height:12px;min-width:2px}.sets2 span:last-child{text-align:right;font-weight:700}
+.sub{margin:26px 0 6px}
+.ex{display:flex;gap:16px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}.ex span{width:172px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ex b{font-weight:600}.ex small{margin-left:auto;font-size:14px;color:var(--ink-2)}
+.facts2{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px 20px;margin:0 0 18px}.facts2 dt{font-size:13px;color:var(--ink-2)}.facts2 dd{font-weight:700;font-size:18px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:96px;border-bottom:1px solid var(--ink)}.hist span{flex:1;background:var(--line-2);min-width:0}.hist span.ov{background:var(--ink)}.hist span:hover{background:var(--pb)}
+.histax{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-top:6px}
+.big2{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+#tape thead td{font-weight:700;color:var(--ink)}#tape .cmp td:nth-child(2){font-size:13.5px}
+#grid td button{border:0;background:none;width:100%;height:32px;text-align:right;padding:0;font-weight:500}#grid td button:hover{text-decoration:underline;text-underline-offset:3px}
+#grid .here button{font-weight:800}#grid td{height:38px}#grid .here{box-shadow:inset 0 -2px 0 var(--ink)}
+@media (max-width:760px){
+  .setup{gap:6px}.opts label{width:100%;justify-content:space-between}.opts .seg{flex:1}.opts .seg button{flex:1;padding:0 6px}
+  .side,.side:last-child{flex-direction:column;align-items:flex-start;text-align:left;gap:8px}.side:last-child{align-items:flex-end;text-align:right}.side strong{font-size:36px}.side .av{display:none}.side b{font-size:16px}
+  .why .top0,.wr{grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr);gap:8px}.wr .lab{font-size:13px;padding:5px 0}
+  .sets2 div{grid-template-columns:132px minmax(0,1fr) 40px}.ex span{width:116px}.facts2{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Tennis Pro</a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="players.html">Players</a><a href="tournaments.html">Tournaments</a><a href="live.html" id="navLive">Live</a><a href="predict.html" aria-current="page">Predict</a></nav>
+  <div class="find" role="search"><input class="field" id="q" placeholder="Player or tournament" autocomplete="off" aria-label="Find a player or tournament"><kbd aria-hidden="true">/</kbd><div class="menu" id="results" role="listbox"></div></div>
+  <button class="icon" id="theme" type="button"></button>
+</div></header>
+<main id="main">
+  <div class="wrap">
+    <header class="top1"><h1>Predict a match</h1></header>
+    <div class="setup">
+      <div class="picker a"><input class="field" id="qa" autocomplete="off" aria-label="First player" placeholder="First player"><div class="menu" id="ra" role="listbox"></div></div>
+      <button class="btn sq" id="swap" type="button" title="Swap players" aria-label="Swap players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
+      <div class="picker b"><input class="field" id="qb" autocomplete="off" aria-label="Second player" placeholder="Second player"><div class="menu" id="rb" role="listbox"></div></div>
+    </div>
+    <div class="opts">
+      <div class="seg" id="surface" role="group" aria-label="Surface"><button type="button" data-v="Hard" data-surface="Hard">Hard</button><button type="button" data-v="Clay" data-surface="Clay">Clay</button><button type="button" data-v="Grass" data-surface="Grass">Grass</button></div>
+      <div class="seg" id="bo" role="group" aria-label="Format"><button type="button" data-v="3">Best of 3</button><button type="button" data-v="5">Best of 5</button></div>
+      <label>Match date <input class="btn" type="date" id="date"></label>
+    </div>
+    <section class="verdict" id="verdict" aria-live="polite"></section>
+    <div class="cols" id="body">
+      <div><section class="sec" id="why"></section><section class="sec" id="sets"></section></div>
+      <div><section class="sec" id="grid"></section><section class="sec" id="tape"></section><section class="sec" id="h2h"></section><section class="sec" id="about"></section></div>
+    </div>
+    <footer class="foot" id="foot"></footer>
+  </div>
+</main>
+<script src="js/predict-core.js"></script>
+<script src="js/site.js"></script>
+<script>
+const { $, esc, surname, cc } = UI, dateFmt = UI.day, todayISO = () => UI.iso(new Date());
+const pct = (v, d = 0) => `${(100 * v).toFixed(d)}%`;
+let D = null, IDX = {}, LIST = [];
+// family names, with an initial only when both players share one
+const nm = n => surname(D.players[S.a].name) === surname(D.players[S.b].name) ? UI.short(n) : surname(n);
+const S = { a: null, b: null, surface: "Hard", bo: 3, date: todayISO(), t: null };
+UI.theme($("#theme"));
+
+function picker(side){
+  const q = $(`#q${side}`);
+  UI.search(q, $(`#r${side}`), {
+    list: () => LIST, browse: 20,
+    row: p => `${UI.avatar(p.id, p.name, IDX[p.id]?.photo, "s")}<span>${esc(p.name)}</span><small>${p.rank ? `No. ${p.rank}` : "Unranked"}</small>`,
+    empty: "No active player with that name. The predictor covers players with a tour-level match in the last 18 months.",
+    pick: id => { S[side] = id; S.t = null; q.value = D.players[id].name; q.blur(); update(); },
+  });
+  q.addEventListener("blur", () => setTimeout(() => { if (S[side]) q.value = D.players[S[side]].name; }, 150));
+}
+function seg(id, key, cast = String){
+  $(`#${id}`).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = cast(b.dataset.v); if (key === "surface") S.t = null; update(); });
+}
+const paintSeg = () => {
+  const set = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); };
+  document.querySelectorAll("#surface button").forEach(b => set(b, b.dataset.v === S.surface));
+  document.querySelectorAll("#bo button").forEach(b => set(b, +b.dataset.v === S.bo));
+};
+const formHtml = P => { const w = P.last10.filter(Boolean).length; return `<span class="fm" role="img" aria-label="${w} wins and ${P.last10.length - w} losses">${P.last10.map(x => `<i class="${x ? "" : "l"}"></i>`).join("")}</span>`; };
+
+// ---------- render ----------
+function update(){
+  paintSeg();
+  $("#qa").value = D.players[S.a].name; $("#qb").value = D.players[S.b].name; $("#date").value = S.date;
+  const h = `#a=${S.a}&b=${S.b}&s=${S.surface}&bo=${S.bo}${S.date !== todayISO() ? `&d=${S.date}` : ""}${S.t ? `&t=${S.t}` : ""}`;
+  if (location.hash !== h) history.replaceState(null, "", h);
+  document.documentElement.dataset.swing = S.surface;
+  $("#body").hidden = S.a === S.b;
+  if (S.a === S.b){ $("#verdict").innerHTML = `<p class="call">Pick two different players to see a prediction.</p>`; return; }
+  const r = PredictCore.predict(D, S.a, S.b, S.surface, S.date, S.bo, S.t);
+  const [A, B] = r.side, p = r.p, a = esc(nm(A.name)), b = esc(nm(B.name)), court = S.surface.toLowerCase();
+  document.title = `${surname(A.name)} vs ${surname(B.name)} | Tennis Pro`;
+
+  const fav = p >= .5 ? A : B, fp = Math.max(p, 1 - p), pa = Math.round(100 * p);
+  const strength = fp >= .8 ? "is a clear favourite" : fp >= .65 ? "is the favourite" : fp >= .55 ? "is a slight favourite" : "is barely ahead, and either could win";
+  const who = (id, P, v) => `<div class="side"><strong>${v}%</strong>${UI.avatar(id, P.name, IDX[id]?.photo)}<div class="nm"><b><a href="${UI.playerHref(id)}">${esc(P.name)}</a>${cc(IDX[id]?.country)}</b><small>${P.rank ? `No. ${P.rank}` : "Unranked"}</small></div></div>`;
+  $("#verdict").innerHTML = `<div class="duel">${who(S.a, A, pa)}${who(S.b, B, 100 - pa)}</div>
+    <div class="split" role="img" aria-label="${a} ${pa}%, ${b} ${100 - pa}%"><i style="flex:${p} 1 0"></i><i style="flex:${1 - p} 1 0"></i></div>
+    <p class="call">On ${court}, best of ${S.bo}, <b>${esc(nm(fav.name))} ${strength}</b>. Most likely result: ${esc(mostLikely(r))}.</p>${staleWarn(A, B)}`;
+
+  // the same two players on every court and format
+  const other = (sf, bo) => PredictCore.predict(D, S.a, S.b, sf, S.date, bo, sf === S.surface ? S.t : null).p;
+  $("#grid").innerHTML = `<header><h2>On other courts</h2><span class="dim sm">Chance ${a} wins</span></header><table class="t"><thead><tr><th class="l">Court</th><th>Best of 3</th><th>Best of 5</th></tr></thead><tbody>${["Hard", "Clay", "Grass"].map(sf => `<tr><td class="l"><i class="sf" data-surface="${sf}" style="margin-right:9px"></i>${sf}</td>${[3, 5].map(bo => `<td class="${sf === S.surface && bo === S.bo ? "here" : ""}"><button type="button" data-s="${sf}" data-bo="${bo}" aria-label="Show ${sf.toLowerCase()}, best of ${bo}">${Math.round(100 * other(sf, bo))}%</button></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+  // why
+  const none = r.groups.filter(g => Math.abs(g.pts) < .05);
+  const maxPts = Math.max(...r.groups.map(g => Math.abs(g.pts)), 4);
+  $("#why").innerHTML = `<header><h2>What moves the prediction</h2><span class="dim sm">Percentage points each factor adds</span></header>
+    <div class="why"><div class="top0"><span>Helps ${a}</span><span></span><span>Helps ${b}</span></div>${r.groups.filter(g => Math.abs(g.pts) >= .05).map(g => {
+      const w = Math.abs(g.pts) / maxPts * 76, txt = `+${Math.abs(g.pts).toFixed(1)}`, pts = g.pts;
+      return `<div class="wr"><div class="l">${pts > 0 ? `<em>${txt}</em><i style="width:${w}%"></i>` : ""}</div><div class="lab">${esc(g.name.replace(" & ", " and "))}</div><div class="rr">${pts < 0 ? `<i style="width:${w}%"></i><em>${txt}</em>` : ""}</div></div>`;
+    }).join("")}</div>
+    ${none.length ? `<p class="note">No effect here: ${none.map(g => esc(g.name.toLowerCase().replace(" & ", " and "))).join(", ")}.</p>` : ""}
+    <p class="note">Each bar is how far that factor alone moves the win chance. The two ratings overlap, so they share credit. Form can count against a player on a run, because the ratings already include those wins and runs tend to end.${r.event.host ? ` Includes the home crowd (${esc(r.event.host)}) and court speed for this tournament.` : ""}</p>`;
+
+  // side by side
+  const row = (k, va, vb, better) => `<tr><td class="${better > 0 && va !== vb ? "best" : ""}">${va}</td><td>${k}</td><td class="${better < 0 && va !== vb ? "best" : ""}">${vb}</td></tr>`;
+  const sgn = v => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)}`;
+  const cmp = (x, y, hi = true) => x == null || y == null ? 0 : Math.sign(hi ? x - y : y - x);
+  $("#tape").innerHTML = `<header><h2>Compared</h2></header><table class="cmp"><thead><tr><td>${a}</td><td></td><td>${b}</td></tr></thead><tbody>
+    ${row("Ranking", A.rank ? `No. ${A.rank}` : "–", B.rank ? `No. ${B.rank}` : "–", cmp(A.rank ?? 9999, B.rank ?? 9999, false))}
+    ${row("Ranking points", UI.fmt(A.points), UI.fmt(B.points), cmp(A.points ?? 0, B.points ?? 0))}
+    ${row(`Elo on ${court}`, Math.round(A.elo), Math.round(B.elo), cmp(A.elo, B.elo))}
+    ${row("Last 10 matches", formHtml(A), formHtml(B), 0)}
+    ${row(`Won on ${court}, 12 months`, pct(A.surfWr), pct(B.surfWr), cmp(A.surfWr, B.surfWr))}
+    ${row("Serve rating", sgn(A.kServe), sgn(B.kServe), cmp(A.kServe, B.kServe))}
+    ${row("Return rating", sgn(A.kReturn), sgn(B.kReturn), cmp(A.kReturn, B.kReturn))}
+    ${row("Service points won", pct(A.srv, 1), pct(B.srv, 1), cmp(A.srv, B.srv))}
+    ${row("Return points won", pct(A.ret, 1), pct(B.ret, 1), cmp(A.ret, B.ret))}
+    ${row(`Matches on ${court}`, A.ns, B.ns, cmp(A.ns, B.ns))}
+    ${row("Age", A.age.toFixed(1), B.age.toFixed(1), 0)}
+    ${row("Last match", dateFmt(A.last, false), dateFmt(B.last, false), 0)}
+  </tbody></table>
+  <p class="note">Ratings are points won per 100 on this surface compared with a typical top-100 player, adjusted for opponents. Points won come from the last 25 matches with stats. Players with few matches are pulled toward the tour average, the way the model sees them.</p>`;
+
+  // sets and games
+  const maxS = Math.max(...r.sets.map(s => s[1])), half = r.sets.length / 2;
+  $("#sets").innerHTML = `<header><h2>Result in sets</h2></header>
+    <div class="sets2">${r.sets.map(([k, v], i) => { const w = i < half, [x, y] = k.split("–"); return `<div><b>${w ? a : b} ${w ? k : `${y}–${x}`}</b><span><i style="width:${v / maxS * 100}%;background:var(${w ? "--pa" : "--pb"})"></i></span><span>${pct(v)}</span></div>`; }).join("")}</div>
+    ${r.score ? scoreDetail(r.score, A, B) : `<p class="note">Worked out from the win chance, treating each set as an equal contest. A rough guide, not a separate model.</p>`}`;
+
+  // past meetings
+  const { wa, wb } = r.h2h;
+  $("#h2h").innerHTML = `<header><h2>Past meetings</h2></header>${wa + wb ? `<div class="big2">${a} ${wa}, ${b} ${wb}</div>
+    <p class="note">${wa === wb ? "Level" : `${wa > wb ? a : b} leads`} after ${wa + wb} tour-level meeting${wa + wb === 1 ? "" : "s"} since 2007. The model ignores this: once the ratings are known, past meetings didn't improve predictions in testing.</p>`
+    : `<p class="note">They haven't met at tour level since 2007.</p>`}`;
+}
+function mostLikely(r){
+  const best = r.sets.reduce((m, s) => s[1] > m[1] ? s : m);
+  const [x, y] = best[0].split("–").map(Number), A = r.side[0], B = r.side[1];
+  return x > y ? `${nm(A.name)} in ${x + y} sets (${best[0]})` : `${nm(B.name)} in ${x + y} sets (${y}–${x})`;
+}
+// exact scoreline from the winner's side, the way tennis scores are written: "6–4 3–6 7–6"
+const lineWinner = sets => { let a = 0; for (const s of sets){ const [x, y] = s.split("-").map(Number); a += x > y ? 1 : -1; } return a > 0 ? "a" : "b"; };
+const fmtLine = (sets, w) => sets.map(s => { const [x, y] = s.split("-"); return w === "a" ? `${x}–${y}` : `${y}–${x}`; }).join("  ");
+function scoreDetail(sc, A, B){
+  const g = sc.games, lo = g.findIndex(v => v > 0.002), hi = g.length - 1 - [...g].reverse().findIndex(v => v > 0.002);
+  const bars = g.slice(lo, hi + 1), mx = Math.max(...bars);
+  const t = D.score.test, pm = t.point_model, bl = t.baseline;
+  return `<h3 class="sub">Most likely exact scores</h3>
+    <div>${sc.exact.map(e => { const w = lineWinner(e.sets); return `<div class="ex"><span>${esc(nm((w === "a" ? A : B).name))}</span><b>${fmtLine(e.sets, w).replace(/  /g, "&ensp;")}</b><small>${pct(e.p, 1)}</small></div>`; }).join("")}</div>
+    <p class="note" style="margin-top:4px">Even the top score is rare, because there are hundreds of possible ones.</p>
+    <h3 class="sub">Games and tiebreaks</h3>
+    <dl class="facts2"><div><dt>Games expected</dt><dd>${sc.meanGames.toFixed(1)}</dd></div><div><dt>At least one tiebreak</dt><dd>${pct(sc.pTB)}</dd></div>
+      <div><dt>${esc(nm(A.name))} holds serve</dt><dd>${pct(sc.hold[0])}</dd></div><div><dt>${esc(nm(B.name))} holds serve</dt><dd>${pct(sc.hold[1])}</dd></div></dl>
+    <div class="hist" role="img" aria-label="Chance of each total number of games, from ${lo} to ${hi}. ${pct(sc.over)} chance of more than ${sc.line}.">${bars.map((v, i) => `<span class="${lo + i > sc.line ? "ov" : ""}" style="height:${v / mx * 100}%" title="${lo + i} games: ${pct(v, 1)}"></span>`).join("")}</div>
+    <div class="histax"><span>${lo} games</span><span>Dark bars: over ${sc.line} games, ${pct(sc.over)} chance</span><span>${hi}</span></div>
+    <p class="note">These come from playing the match out point by point under the real scoring rules${S.bo === 5 ? ", with a 10-point final-set tiebreak" : ""}. ${esc(nm(A.name))} wins ${pct(sc.pA, 1)} of points on serve and ${esc(nm(B.name))} ${pct(sc.pB, 1)}, tuned to match the win chance above, and both can have better or worse days.</p>
+    <p class="note">Tested on ${D.score.n_test.toLocaleString("en-US")} finished matches from ${D.score.test_seasons.join("–")}, it missed total games by ${pm.games_mae.toFixed(1)} on average (${bl.games_mae.toFixed(1)} without a model) and picked the right set score ${pct(pm.set_acc, 1)} of the time.</p>`;
+}
+function staleWarn(A, B){
+  const old = [A, B].filter(P => P.rest > 120);
+  return old.length ? `<p class="warn">${old.map(P => `${esc(P.name)} hasn't played a tour-level match since ${dateFmt(P.last)}`).join("; ")}. The model treats a long layoff as a disadvantage.</p>` : "";
+}
+function renderAbout(){
+  const t = D.model.test;
+  $("#about").innerHTML = `<header><h2>How accurate is it?</h2></header><div class="big2">${pct(t.acc, 1)}</div>
+    <p class="note" style="margin-top:4px">of winners picked correctly in a test on ${t.n.toLocaleString("en-US")} matches from 2024 to 2026, seasons held back from training. Always picking the higher-ranked player gets ${pct(t.rank_acc, 1)}.</p>
+    <p class="note">It weighs ${D.model.features.length} things known before a match, led by serve and return ratings adjusted for opponents, plus Elo, form, age, home crowd, court speed and fatigue. The version running here was then trained on ${D.model.n_train.toLocaleString("en-US")} ATP matches (${D.model.trained_on}). When it gives a favourite 70–80%, they win about 75% of the time. For fun, not betting.</p>`;
+  fetch("api/predictions", { cache: "no-store" }).then(r => r.ok ? r.json() : []).then(rows => {
+    const done = rows.filter(r => r.winner && r.status !== "walkover"), k = done.filter(r => (r.p_a >= .5) === (r.winner === "a")).length;
+    $("#about").insertAdjacentHTML("beforeend", `<p class="note">${done.length ? `On real matches logged before they started, it has ${k} of ${done.length} right (${pct(k / done.length, 1)}).` : `Its record on real matches starts when the season resumes. The <a href="live.html">Live page</a> logs a prediction before each one.`}</p>`);
+  }).catch(() => {});
+  $("#foot").innerHTML = `<span>Ratings and form run to the last match in the data (${dateFmt(D.asof)}), for ${Object.keys(D.players).length} active players. Rankings are from the list of ${dateFmt(D.rank_date)}. The match date only changes rest, fatigue and age.</span><span>Sources: ESPN, TennisMyLife, Jeff Sackmann tennis_atp (CC BY-NC-SA 4.0). <a href="credits.html">Photo credits</a>.</span>`;
+}
+
+function fromHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("a") && D.players[h.get("a")]) S.a = h.get("a");
+  if (h.get("b") && D.players[h.get("b")]) S.b = h.get("b");
+  if (["Hard","Clay","Grass"].includes(h.get("s"))) S.surface = h.get("s");
+  if (h.get("bo") === "5" || h.get("bo") === "3") S.bo = +h.get("bo");
+  S.t = D.events[h.get("t")] ? h.get("t") : null;          // tournament, set when coming from the Live page
+  if (/^\d{4}-\d\d-\d\d$/.test(h.get("d") || "")) S.date = h.get("d");
+}
+
+async function init(){
+  const [pd, idx, sm] = await Promise.all([fetch("data/predict.json").then(r => r.json()), fetch("data/players.json").then(r => r.json()).catch(() => ({players: []})),
+    fetch("data/score.json").then(r => r.ok ? r.json() : null).catch(() => null)]);
+  D = pd; D.score = sm; idx.players.forEach(p => IDX[p.id] = p);
+  LIST = Object.entries(D.players).map(([id, p]) => ({ id, ...p })).sort((x, y) => (x.rank ?? 1e4) - (y.rank ?? 1e4) || y.elo - x.elo);
+  const byElo = LIST.slice().sort((x, y) => y.elo - x.elo);
+  S.a = byElo[0].id; S.b = byElo[1].id;
+  fromHash();
+  if (S.a === S.b) {                                        // a link named one player who is also the default opponent
+    const other = byElo.find(p => p.id !== S.a).id;
+    if (new URLSearchParams(location.hash.slice(1)).get("b") === S.b) S.a = other; else S.b = other;
+  }
+  UI.globalSearch(() => idx.players, id => { location.href = UI.playerHref(id); });
+  picker("a"); picker("b"); seg("surface", "surface"); seg("bo", "bo", Number);
+  $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; if (b.dataset.s !== S.surface) S.t = null; S.surface = b.dataset.s; S.bo = +b.dataset.bo; update(); $(`#grid [data-s="${S.surface}"][data-bo="${S.bo}"]`).focus(); });
+  $("#swap").addEventListener("click", () => { [S.a, S.b] = [S.b, S.a]; update(); });
+  $("#date").addEventListener("change", e => { if (e.target.value) { S.date = e.target.value; update(); } });
+  window.addEventListener("hashchange", () => { fromHash(); update(); });
+  renderAbout(); update();
+}
+
+init().catch(err => {
+  $("#main").innerHTML = `<div class="wrap sec"><h1>The predictor didn't load</h1><p class="note">${esc(err.message)}. Run <code>python3 predict_model.py</code> to build its data, then open this page through <code>python3 dashboard/serve.py</code>.</p></div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tournaments | Tennis Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231d5b94'/%3E%3Cpath d='M6 11h20M6 21h20' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<script>(d=>{d.theme=(()=>{try{return localStorage.getItem("courtside-theme")}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+/* the top bar wears the surface the tour is on: hard, clay from April, grass from the second week of June, hard from mid-July */
+const t=new Date(),n=(t.getMonth()+1)*100+t.getDate();d.swing=n<401?"Hard":n<608?"Clay":n<714?"Grass":"Hard"})(document.documentElement.dataset)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.dirhead{padding-top:34px}.dirhead p{color:var(--ink-2);margin-top:6px}
+.year{margin-top:18px}
+.year svg{display:block;width:100%;overflow:visible}
+.year rect{fill:var(--court)}
+.year a:hover rect,.year a:focus-visible rect{stroke:var(--ink);stroke-width:2}
+.year a.off{opacity:.18}
+.year text{font:400 12.5px var(--font);fill:var(--ink-2)}
+.year text.big{font-weight:700;fill:var(--ink)}
+.dirtools{margin:22px 0 10px}
+.cal .d{width:78px;color:var(--ink-2)}
+.cal .nm{display:flex;align-items:center;gap:10px}.cal .nm a{font-weight:600}
+.back{display:inline-block;margin-top:20px;font-size:14px;color:var(--ink-2)}
+.who1{padding:10px 0 22px;border-bottom:1px solid var(--line)}
+.who1 h1{font-size:38px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:13px}
+.facts dt{font-size:13px;color:var(--ink-2)}.facts dd{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px}
+.facts a{text-decoration:none}.facts a:hover{text-decoration:underline}
+.head{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;align-items:flex-start}
+.head h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.head p{color:var(--ink-2);margin-top:5px}
+/* the draw sheet */
+.draw{overflow-x:auto;margin-top:18px;padding-bottom:6px}
+.sheet{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(206px,1fr);min-width:100%}
+.rc{display:flex;flex-direction:column;min-width:0}
+.rc h3{font-size:13px;font-weight:500;color:var(--ink-2);padding:0 0 7px 14px;border-bottom:1px solid var(--ink);margin-bottom:6px}
+.rc:first-child h3{padding-left:0}
+.slot{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:5px 14px;position:relative;min-height:56px}
+.rc:first-child .slot{padding-left:0}.rc:last-child .slot{padding-right:0}
+.slot.out::after{content:"";position:absolute;right:0;width:14px;border-right:1px solid var(--line-2)}
+.slot.out:nth-child(even)::after{top:50%;bottom:0;border-top:1px solid var(--line-2)}   /* h3 is the first child, so the top one of a pair is even */
+.slot.out:nth-child(odd)::after{bottom:50%;top:0;border-bottom:1px solid var(--line-2)}
+.slot.in::before{content:"";position:absolute;left:0;width:14px;top:50%;border-top:1px solid var(--line-2)}
+.dm{font-size:13.5px;line-height:21px}
+.dm .r{display:flex;align-items:center;height:22px;color:var(--ink-2);padding:0 4px;gap:5px}
+.dm .r+.r{border-top:1px solid var(--line-2)}
+.dm .r.w{color:var(--ink);font-weight:700}
+.dm .r a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}.dm .r a:hover{text-decoration:underline}
+.dm .sd{font-size:11.5px;font-weight:400;color:var(--ink-3);flex:none}
+.dm .g{margin-left:auto;display:flex;flex:none}.dm .g span{width:19px;text-align:center;position:relative}
+.dm .g span:not(.x){color:var(--ink);font-weight:700}.dm .g .x{font-weight:400}
+.dm sup{position:absolute;top:7px;font-size:9px}
+.dm .r.hl{background:var(--court);color:#fff}.dm .r.hl *{color:#fff!important}
+.gap{color:var(--ink-3);font-size:13px}
+.rest{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 48px}
+.rest .item:first-of-type{border-top:0}
+.fin td .who a{font-weight:600}.fin .yr button{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.fin td.s{width:1px}
+.best small{display:block;color:var(--ink-2);font-size:13px;line-height:16px}.best td{height:50px}
+@media (max-width:1060px){.cal .sc{display:none}}
+.yr{display:flex;gap:8px}.yr select{flex:1}
+@media (max-width:900px){.cal .ru{display:none}}
+@media (max-width:760px){
+  .who1 h1{font-size:28px}.head h2{font-size:22px}
+  .cal .lv,.cal .ru,.cal .cc{display:none}.cal th:nth-child(1){width:60px}.cal th:nth-child(4){width:37%}.cal .nm{min-width:0}.cal .nm a{overflow:hidden;text-overflow:ellipsis}
+  .dirtools .seg{width:100%;overflow-x:auto}.dirtools .seg button{flex:1;padding:0 8px}
+  .draw{margin:18px -16px 0;padding:0 16px 6px;scroll-snap-type:x proximity;scroll-padding-left:16px}.rc{scroll-snap-align:start}.sheet{grid-auto-columns:minmax(232px,1fr)}
+  .fin .ru{display:none}.head .tools{width:100%}.head select{flex:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Tennis Pro</a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="players.html">Players</a><a href="tournaments.html" aria-current="page">Tournaments</a><a href="live.html" id="navLive">Live</a><a href="predict.html">Predict</a></nav>
+  <div class="find" role="search"><input class="field" id="q" placeholder="Player or tournament" autocomplete="off" aria-label="Find a player or tournament"><kbd aria-hidden="true">/</kbd><div class="menu" id="results" role="listbox"></div></div>
+  <button class="icon" id="theme" type="button"></button>
+</div></header>
+<div class="today" id="livebar" hidden></div>
+<main id="main" class="wrap"></main>
+
+<script src="js/live-core.js"></script>
+<script src="js/site.js"></script>
+<script src="js/livebar.js"></script>
+<script src="js/draw.js"></script>
+<script>
+const { $, esc, avatar, cc, surname, short, plural } = UI, root = document.documentElement, SWING = root.dataset.swing;
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f} is missing`); return r.json(); });
+let BYID = {}, META = {}, T = [], LAST = 0, FILES = {}, cur = null;
+const C = { key: "date", desc: false, level: "", surf: "", gone: false };
+UI.theme($("#theme"));
+const name = id => BYID[id]?.name || "Unlisted player";
+const link = (id, y, text) => BYID[id] ? `<a href="${UI.playerHref(id, y)}">${text ? esc(text) : UI.nameFit(name(id))}</a>` : `<span>${esc(name(id))}</span>`;
+const FINAL = ["Final", "Gold Medal Match"], isF = r => FINAL.includes(r[4]), finalOf = e => e.rows.findLast(isF);
+const ORDER = ["Group Stage", "Round 1", "Round 2", "Round 3", "Round 4", "Quarterfinal", "Semifinal", "Bronze Medal Match", "Final", "Gold Medal Match"];
+const LABEL = { "Quarterfinal": "Quarter-finals", "Semifinal": "Semi-finals", "Group Stage": "Group stage", "Bronze Medal Match": "Bronze medal match", "Gold Medal Match": "Gold medal match" };
+const RESULT = { "Group Stage": "Group stage", "Quarterfinal": "Quarter-final", "Semifinal": "Semi-final", "Final": "Runner-up", "Gold Medal Match": "Silver medal", "Bronze Medal Match": "Semi-final" };
+const LV = { "Grand Slam": 5, "ATP Finals": 4, "Olympics": 4, "Masters 1000": 3, "ATP 500": 2, "ATP 250": 1, "Next Gen Finals": 0 };
+const foot = () => `<footer class="foot"><span>Main-draw singles since 2007, up to ${UI.day(META.asof)}. Tournaments go by their usual name, whoever the sponsor was that year.</span><span>Sources: ESPN, Jeff Sackmann tennis_atp (CC BY-NC-SA 4.0). <a href="credits.html">Photo credits</a>.</span></footer>`;
+
+// ---------- the season ----------
+const VAL = { date: t => t.date, name: t => UI.norm(t.name), level: t => LV[t.level] ?? 0, champ: t => UI.norm(surname(name(t.champion))) };
+const inFilter = t => (!C.level || t.level === C.level) && (!C.surf || t.surface === C.surf);
+function yearStrip(L){
+  const el = $("#year"), W = el.clientWidth, small = W < 640, H = 118, base = 88, by = {}, day = d => (Date.parse(d) - Date.parse(`${LAST}-01-01`)) / 864e5, X = n => n / 366 * W, bw = small ? 5 : 13, tags = [], tops = [];
+  L.forEach(t => (by[Math.floor((day(t.date) + 3) / 7)] ||= []).push(t));        // tournaments that end in the same week stand on each other
+  const bars = Object.entries(by).map(([w, A]) => { let y = base; return A.sort((a, b) => LV[b.level] - LV[a.level]).map(t => { const h = 7 + (LV[t.level] ?? 0) * 8, x = X(w * 7 + 3.5) - bw / 2; y -= h; const r = `<a href="#t=${t.slug}" class="${inFilter(t) ? "" : "off"}" data-surface="${esc(t.surface || "")}" aria-label="${esc(t.name)}"><title>${esc(t.name)}, ${esc(t.level)}, ended ${UI.day(t.date, false)}. ${esc(name(t.champion))} won.</title><rect x="${x.toFixed(1)}" y="${y + 1}" width="${bw}" height="${h - 1}"/></a>`; if (t.level === "Grand Slam" && !small) tags.push({ x: x + bw / 2, n: t.name }); tops.push([x, y]); return r; }).join(""); }).join("");
+  const labels = tags.map(g => { const half = g.n.length * 3.8; return `<text class="big" x="${g.x.toFixed(1)}" y="${Math.min(...tops.filter(o => o[0] + bw > g.x - half && o[0] < g.x + half).map(o => o[1])) - 6}" text-anchor="middle">${esc(g.n)}</text>`; }).join("");
+  const months = [...Array(12)].map((_, m) => { const d = new Date(Date.UTC(LAST, m, 1)), x = X((d - Date.UTC(LAST, 0, 1)) / 864e5); return `<line x1="${x}" x2="${x}" y1="${base}" y2="${base + 6}" stroke="var(--line-2)"/><text x="${x + 4}" y="${base + 19}">${d.toLocaleDateString("en-GB", { month: small ? "narrow" : "short", timeZone: "UTC" })}</text>`; }).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="group" aria-label="The season week by week. Taller blocks are bigger tournaments."><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--ink)"/>${bars}${labels}${months}</svg>`;
+}
+function home(){
+  cur = null; document.title = "Tournaments | Tennis Pro"; root.dataset.swing = SWING;
+  const now = T.filter(t => t.years.at(-1) >= LAST);
+  $("#main").innerHTML = `<header class="dirhead"><h1>The ${LAST} season</h1><p>${now.length} tournaments. Taller blocks are bigger events, and the colour is the court.</p></header><div class="year" id="year"></div>
+    <div class="tools dirtools"><div class="seg" id="lv" role="group" aria-label="Level"></div><div class="seg" id="sf" role="group" aria-label="Surface"></div><div class="seg" id="gn" role="group" aria-label="Years"></div></div><div id="cal"></div>${foot()}`;
+  yearStrip(now); cal();
+}
+function cal(){
+  const now = T.filter(t => (t.years.at(-1) >= LAST) !== C.gone), f = VAL[C.key], L = now.filter(inFilter).sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (C.desc ? -1 : 1) || a.date.localeCompare(b.date); }), h = UI.th;
+  const seg = (id, L, on) => { $(id).innerHTML = L.map(([v, l, s]) => `<button type="button" data-v="${v}" ${s ? `data-surface="${s}"` : ""} class="${v === on ? "on" : ""}" aria-pressed="${v === on}">${l}</button>`).join(""); };
+  seg("#lv", [["", "All levels"], ["Grand Slam", "Slams"], ["Masters 1000", "1000"], ["ATP 500", "500"], ["ATP 250", "250"]], C.level);
+  seg("#sf", [["", "All courts"], ["Hard", "Hard", "Hard"], ["Clay", "Clay", "Clay"], ["Grass", "Grass", "Grass"]], C.surf);
+  seg("#gn", [["", `Played in ${LAST}`], ["1", "Past events"]], C.gone ? "1" : "");
+  $("#cal").innerHTML = L.length ? `<table class="t cal fix"><thead><tr>${h(C, "date", C.gone ? "Last held" : "Ended", "l", false)}${h(C, "name", "Tournament", "l", false)}${h(C, "level", "Level", "l lv")}${h(C, "champ", "Champion", "l", false)}<th class="l ru">Beat</th><th class="l sc">Final</th></tr></thead><tbody>${L.map(t => `<tr><td class="l d">${C.gone ? t.years.at(-1) : UI.day(t.date, false)}</td>
+    <td class="l"><span class="nm"><i class="sf" data-surface="${esc(t.surface || "")}" title="${esc(t.surface || "")}"></i><a href="#t=${t.slug}">${esc(t.name)}</a></span></td><td class="l lv dim">${esc(t.level)}</td><td class="l">${link(t.champion, t.years.at(-1))}<span class="dim">${cc(BYID[t.champion]?.country)}</span></td><td class="l ru dim">${link(t.runner_up, t.years.at(-1))}</td><td class="l sc"><span class="sets">${UI.score(t.score || "")}</span></td></tr>`).join("")}</tbody></table>` : `<p class="empty">No tournament matches these filters.</p>`;
+}
+
+// ---------- one tournament ----------
+const EARLY = r => !["Quarterfinal", "Semifinal", ...FINAL].includes(r);
+function drawMatch(n, y){
+  const [, w, l, sc, , , , how] = n.r, S = UI.sets(sc);
+  return `<div class="dm">${n.sides.map(s => { const won = s.id === w, i = won ? 0 : 1;
+    return `<div class="r ${won ? "w" : ""}" data-p="${esc(s.id)}">${BYID[s.id] ? `<a href="${UI.playerHref(s.id, y)}" title="${esc(name(s.id))}">${esc(short(name(s.id)))}</a>` : `<span>${esc(name(s.id))}</span>`}${s.seed ? `<span class="sd" title="Seed">${s.seed}</span>` : ""}${!won && how ? `<span class="sd">${how === 2 ? "withdrew" : "retired"}</span>` : ""}<span class="g">${S.map(x => `<span class="${+x[i] > +x[1 - i] ? "" : "x"}">${x[i] ?? ""}${x[2] != null && +x[i] < +x[1 - i] ? `<sup>${x[2]}</sup>` : ""}</span>`).join("")}</span></div>`; }).join("")}</div>`;
+}
+function sheet(e){
+  const { cols, rest } = Draw.build(e.rows), first = cols.findIndex(c => !EARLY(c.round)), from = cur.full ? 0 : Math.max(first, 0), show = cols.slice(from);
+  cur.early = first > 0;
+  const html = `<div class="draw" tabindex="0" role="region" aria-label="The draw"><div class="sheet" data-surface="${esc(e.surface || "Hard")}">${show.map((c, k) => `<div class="rc"><h3>${c.round === "Final" ? LABEL[finalOf(e)[4]] || "Final" : LABEL[c.round] || c.round}</h3>${c.slots.map((n, i) => `<div class="slot ${n && k < show.length - 1 ? "out" : ""} ${k && (show[k - 1].slots[i * 2] || show[k - 1].slots[i * 2 + 1]) ? "in" : ""}">${n ? drawMatch(n, e.y) : ""}</div>`).join("")}</div>`).join("")}</div></div>`;
+  const G = {}; rest.forEach(r => (G[/Group|Bronze/.test(r[4]) ? LABEL[r[4]] : "Not placed in the draw"] ||= []).push(r));
+  const board = r => `<div class="item"><div class="meta">${UI.day(r[0], false)}${EARLY(r[4]) && r[4] !== "Group Stage" ? `, ${r[4].toLowerCase()}` : ""}</div>${UI.board({ name: name(r[1]), href: UI.playerHref(r[1], e.y), seed: r[5] }, { name: name(r[2]), href: UI.playerHref(r[2], e.y), seed: r[6] }, r[3], r[7] === 2 ? "Walkover" : r[7] === 1 ? `${surname(name(r[2]))} retired` : "")}</div>`;
+  return html + Object.entries(G).map(([k, L]) => `<section class="sec"><header><h2>${k}</h2>${k.startsWith("Not") ? `<span class="dim sm">The data is missing matches that link these to the rest</span>` : ""}</header><div class="rest">${L.map(board).join("")}</div></section>`).join("");
+}
+function records(){
+  const P = {}, at = id => P[id] ||= { id, t: 0, f: 0, w: 0, l: 0, best: -1, bestY: 0 };
+  cur.d.editions.forEach(e => e.rows.forEach(r => { const a = at(r[1]), b = at(r[2]), k = ORDER.indexOf(r[4]);
+    if (r[7] !== 2) { a.w++; b.l++; }
+    if (isF(r)) { a.t++; a.f++; b.f++; a.best = 99; a.bestY = e.y; }
+    [a, b].forEach(x => { if (k >= x.best) { x.best = k; x.bestY = e.y; } }); }));
+  return Object.values(P);
+}
+function detail(){
+  const { d } = cur, t = T.find(x => x.slug === d.slug), R = cur.rec = records(), e0 = d.editions.at(-1), top = Math.max(...R.map(x => x.t)), kings = R.filter(x => x.t === top);
+  $("#main").innerHTML = `<a class="back" href="tournaments.html">All tournaments</a><header class="who1"><h1>${esc(d.name)}</h1>
+      <dl class="facts"><div><dt>Level</dt><dd>${esc(t.level)}</dd></div><div><dt>Court</dt><dd><i class="sf" data-surface="${esc(e0.surface || "")}"></i>${esc(e0.surface || "Unknown")}</dd></div><div><dt>${e0.y} champion</dt><dd>${link(finalOf(e0)[1], e0.y)}</dd></div>
+      ${top > 1 ? `<div><dt>Most titles since ${d.editions[0].y}</dt><dd>${kings.length > 2 ? `${kings.length} players with ${top}` : `<span>${kings.map(k => link(k.id)).join(" and ")}, ${top}</span>`}</dd></div>` : ""}<div><dt>Editions</dt><dd>${d.editions.length}, ${d.editions[0].y} to ${e0.y}</dd></div></dl></header>
+    <section class="sec" id="ed" style="padding-top:26px"></section>
+    <div class="cols"><section class="sec" id="past"></section><section class="sec" id="best"></section></div>${foot()}`;
+  edition(); best();
+}
+function edition(){
+  const { d, y } = cur, i = d.editions.findIndex(e => e.y === y), e = d.editions[i], F = finalOf(e), S = UI.sets(F[3]), body = sheet(e);
+  document.title = `${d.name} ${y} | Tennis Pro`; root.dataset.swing = e.surface || SWING;
+  $("#ed").innerHTML = `<div class="head"><div><h2>${esc(name(F[1]))} won in ${y}</h2><p>${F[7] === 2 ? `${esc(name(F[2]))} withdrew before the final` : `Beat ${esc(name(F[2]))} ${S.map(s => `${s[0]}–${s[1]}`).join(", ") || "in the final"}${F[7] === 1 ? ", retired" : ""}`}, ${UI.day(F[0])}.${e.name === d.name ? "" : ` Played as ${esc(e.name)}.`}</p></div>
+      <div class="tools">${cur.early || cur.full && Draw.build(e.rows).cols.some(c => EARLY(c.round)) ? `<div class="seg" role="group" aria-label="Rounds shown"><button type="button" data-f="" class="${cur.full ? "" : "on"}" aria-pressed="${!cur.full}">Final rounds</button><button type="button" data-f="1" class="${cur.full ? "on" : ""}" aria-pressed="${!!cur.full}">Full draw</button></div>` : ""}
+      <span class="yr"><button class="btn sq" type="button" data-y="${d.editions[i - 1]?.y ?? ""}" ${i ? "" : "disabled"} aria-label="Earlier year">‹</button><select class="btn" aria-label="Year">${d.editions.slice().reverse().map(x => `<option ${x.y === y ? "selected" : ""}>${x.y}</option>`).join("")}</select><button class="btn sq" type="button" data-y="${d.editions[i + 1]?.y ?? ""}" ${d.editions[i + 1] ? "" : "disabled"} aria-label="Later year">›</button></span></div></div>${body}
+      ${cur.full ? `<p class="note">Point at a player to follow their path. Halves are ordered by seeding, because the data doesn't record the original order of the draw.</p>` : ""}`;
+  const E = d.editions.slice().reverse(), show = cur.all ? E : E.slice(0, 10);
+  $("#past").innerHTML = `<header><h2>Finals</h2><span class="dim sm">Choose a year to see its draw</span></header><table class="t fin"><thead><tr><th class="l">Year</th><th class="l">Champion</th><th class="l ru">Runner-up</th><th class="l">Score</th></tr></thead><tbody>${show.map(x => { const f = finalOf(x); return `<tr class="${x.y === y ? "now" : ""}"><td class="l yr"><button type="button" data-y="${x.y}">${x.y}</button></td><td class="l"><b>${link(f[1], x.y)}</b></td><td class="l ru dim">${link(f[2], x.y)}</td><td class="l s">${f[7] === 2 ? "Walkover" : UI.score(f[3]) || "No score"}${f[7] === 1 ? " ret." : ""}</td></tr>`; }).join("")}</tbody></table>${E.length > 10 ? `<p style="padding-top:12px"><button class="linkbtn more" type="button">${cur.all ? "Show the latest 10" : `Show all ${E.length} finals`}</button></p>` : ""}`;
+}
+function best(){
+  const L = cur.rec.filter(x => !cur.now || (BYID[x.id]?.rank ?? 999) <= 100).sort((a, b) => b.t - a.t || b.f - a.f || b.w - a.w || a.l - b.l).slice(0, 8), since = cur.d.editions[0].y;
+  $("#best").innerHTML = `<header><h2>Best records here</h2><div class="seg" role="group" aria-label="Players"><button type="button" data-n="" class="${cur.now ? "" : "on"}" aria-pressed="${!cur.now}">All</button><button type="button" data-n="1" class="${cur.now ? "on" : ""}" aria-pressed="${!!cur.now}">Top 100 now</button></div></header>
+    ${L.length ? `<table class="t best"><thead><tr><th class="l">Player</th><th>Titles</th><th>Won–lost</th></tr></thead><tbody>${L.map(x => `<tr><td class="l"><b>${link(x.id)}</b><small>${x.t ? `Last won in ${x.bestY}` : `${RESULT[ORDER[x.best]] || ORDER[x.best]}, ${x.bestY}`}</small></td><td>${x.t || "–"}</td><td>${x.w}–${x.l}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Nobody in today's top 100 has played here since ${since}.</p>`}`;
+}
+const go = y => { cur.y = +y; history.replaceState(null, "", `#t=${cur.d.slug}&y=${y}`); edition(); };
+const refocus = q => $(q)?.focus({ preventScroll: true });
+UI.onSort($("#main"), C, () => { if (!cur) cal(); });
+$("#main").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.sort) return;
+  if (!cur) { const g = b.closest(".seg")?.id; if (!g) return; const v = b.dataset.v; if (g === "lv") C.level = v; else if (g === "sf") C.surf = v; else C.gone = !!v; cal(); yearStrip(T.filter(t => t.years.at(-1) >= LAST)); return refocus(`#${g} [data-v="${v}"]`); }
+  if (b.dataset.y) { const past = b.closest("#past"), lab = b.getAttribute("aria-label"); go(b.dataset.y); past ? $("#ed").scrollIntoView({ block: "start" }) : refocus(`#ed [aria-label="${lab}"]`); }
+  else if (b.dataset.f != null) { cur.full = b.dataset.f; edition(); refocus(`#ed [data-f="${cur.full}"]`); }
+  else if (b.dataset.n != null) { cur.now = b.dataset.n; best(); refocus(`#best [data-n="${cur.now}"]`); }
+  else if (b.classList.contains("more")) { cur.all = !cur.all; edition(); }
+});
+$("#main").addEventListener("change", e => { if (cur && e.target.matches("#ed select")) { go(e.target.value); refocus("#ed select"); } });
+// point at a player (or tab to them) and their path through the draw lights up
+const path = e => { const id = e.target.closest?.(".dm [data-p]")?.dataset.p; $("#main").querySelectorAll(".dm .hl").forEach(x => x.dataset.p !== id && x.classList.remove("hl")); if (id) $("#main").querySelectorAll(`.dm [data-p="${CSS.escape(id)}"]`).forEach(x => x.classList.add("hl")); };
+$("#main").addEventListener("pointerover", path); $("#main").addEventListener("focusin", path);
+let ticket = 0;
+async function route(){
+  const h = new URLSearchParams(location.hash.slice(1)), slug = h.get("t"), mine = ++ticket;
+  if (!slug) return home();
+  if (!T.some(t => t.slug === slug)) { cur = null; root.dataset.swing = SWING; $("#main").innerHTML = `<div class="sec"><h1>No tournament at this address</h1><p class="note"><a href="tournaments.html">See all tournaments</a></p></div>`; return; }
+  const d = FILES[slug] ||= await get(`data/t_${slug}.json`); if (mine !== ticket) return;
+  const y = d.editions.some(e => e.y === +h.get("y")) ? +h.get("y") : d.editions.at(-1).y;
+  if (cur?.d === d) { cur.y = y; return edition(); }
+  cur = { d, y, full: "", all: false, now: "" };
+  detail();
+}
+const fail = err => { $("#main").innerHTML = UI.failed("The tournament data", err); };
+window.addEventListener("hashchange", () => { route().catch(fail); scrollTo(0, 0); });
+let rz, w = innerWidth; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!cur && innerWidth !== w && $("#year")) { w = innerWidth; yearStrip(T.filter(t => t.years.at(-1) >= LAST)); } }, 120); });
+Promise.all([get("data/tournaments.json"), get("data/players.json")]).then(([t, p]) => {
+  T = t; META = p.meta; LAST = Math.max(...t.map(x => x.years.at(-1))); p.players.forEach(x => BYID[x.id] = x);
+  UI.globalSearch(() => p.players, id => { location.href = UI.playerHref(id); });
+  return route();
+}).then(() => LiveBar.start()).catch(fail);
+</script>
+</body>
+</html>

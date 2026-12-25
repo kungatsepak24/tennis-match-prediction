@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players | Tennis Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231d5b94'/%3E%3Cpath d='M6 11h20M6 21h20' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<script>(d=>{d.theme=(()=>{try{return localStorage.getItem("courtside-theme")}catch(e){}})()||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+/* the top bar wears the surface the tour is on: hard, clay from April, grass from the second week of June, hard from mid-July */
+const t=new Date(),n=(t.getMonth()+1)*100+t.getDate();d.swing=n<401?"Hard":n<608?"Clay":n<714?"Grass":"Hard"})(document.documentElement.dataset)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.dirhead{padding-top:34px}
+.dirhead p{color:var(--ink-2);margin-top:6px}
+.dirtools{margin:20px 0 10px}
+.dirtools .field{width:240px;height:36px}
+.dir .n{font-weight:700;width:52px;text-align:left}
+.dir .st{width:32px}
+.back{display:inline-block;margin-top:20px;font-size:14px;color:var(--ink-2)}
+.who1{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:0 24px;align-items:center;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.pic{width:116px;height:116px;background:var(--sunk);border-radius:4px;overflow:hidden;display:grid;place-items:center;font-size:34px;font-weight:600;color:var(--ink-3)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.who1 h1{font-size:38px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:13px}
+.facts dt{font-size:13px;color:var(--ink-2)}
+.facts dd{font-weight:600;font-size:16px}
+.go{display:flex;gap:8px;align-self:start;padding-top:8px}
+.notice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.notice span{color:var(--ink-2)} .notice .btn{margin-left:auto}
+.line{color:var(--ink-2);max-width:80ch;margin-top:5px}
+.line b{color:var(--ink);font-weight:600}
+.lead{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:flex-start;margin-top:20px}
+.lead h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.nums{display:flex;gap:34px}
+.nums dt,.nums small{font-size:13px;color:var(--ink-2);display:block}.nums small.up{color:var(--up)}.nums small.down{color:var(--down)}
+.nums dd{font-size:20px;font-weight:700;line-height:1.3}
+.seg small{font-size:13px;opacity:.8;margin-left:7px}
+.read{display:flex;flex-wrap:wrap;gap:2px 14px;padding:16px 0 4px;min-height:44px}
+.read b{font-weight:700}.read span:last-child{color:var(--ink-2)}
+#chart{display:block;width:100%;overflow:visible;touch-action:pan-y;cursor:crosshair}
+#chart text{font:400 12.5px var(--font);fill:var(--ink-2)}
+#chart text.big{font-weight:700;font-size:13px;fill:var(--ink)}
+#chart .base{stroke:var(--ink);stroke-width:1}
+#chart g.dim{opacity:.14}
+#chart g.on rect{stroke:var(--ink);stroke-width:2}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink-2);margin-top:6px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key .tt{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.ev{border-top:1px solid var(--line);padding:12px 0 10px}
+.ev:first-of-type{border-top-color:var(--ink)}
+.ev h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ev h3 a{text-decoration:none}.ev h3 a:hover{text-decoration:underline}
+.ev h3 em{font-style:normal;font-weight:400;color:var(--ink-2);font-size:14px}
+.ev h3 em.ti{color:var(--ink);font-weight:700}
+.ev h3 time{margin-left:auto;font-weight:400;font-size:13px;color:var(--ink-2)}
+.ev table{margin-top:4px}
+.ev td{padding:4px 0;font-size:14.5px;line-height:21px;vertical-align:top}
+.ev .rd{width:116px;color:var(--ink-2);padding-left:17px}
+.ev .wl{width:44px;font-weight:700}.ev .wl.l{color:var(--ink-3);font-weight:500}
+.ev .op a{text-decoration:none}.ev .op a:hover{text-decoration:underline}
+.ev .sc{text-align:right;width:1px;white-space:nowrap}
+.hundred{display:flex;height:34px;gap:2px;margin:2px 0 8px}
+.hundred span{display:flex;align-items:center;justify-content:center;font-weight:700;min-width:0;overflow:hidden}
+.hundred .w1{background:var(--ink);color:var(--bg)}.hundred .w2{background:var(--ink-2);color:var(--bg)}.hundred .x{background:var(--sunk);color:var(--ink-2)}
+.hkey{font-size:13px;color:var(--ink-2);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:2px 16px}
+.hkey li{display:flex;gap:7px;align-items:center}.hkey i{width:9px;height:9px}
+.st1 td{height:34px}.st1 td:nth-child(2){font-weight:700}.st1 td:nth-child(3){width:70px;font-size:13.5px}
+.shots{display:grid;gap:7px;font-size:14px}
+.shots div{display:grid;grid-template-columns:78px 1fr 48px;gap:10px;align-items:center}
+.shots b{text-align:right}.shots i{display:block;height:10px;background:var(--ink-2)}
+#rank svg{display:block;width:100%;overflow:visible}
+#rank text{font:400 12.5px var(--font);fill:var(--ink-2)}#rank text.big{font-weight:700;font-size:14px;fill:var(--ink)}
+.car td{height:36px}.car .y button{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.car tr.now .y{font-weight:800}.car tfoot td{font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+.loading{opacity:.5}
+@media (max-width:900px){.dir .b,.dir .y{display:none}.who1{grid-template-columns:84px minmax(0,1fr);gap:0 16px;align-items:start}.pic{width:84px;height:84px}.who1 h1{font-size:28px}.go{grid-column:1/-1;padding-top:16px}.facts{grid-column:1/-1;gap:8px 24px}}
+@media (max-width:760px){
+  .dirtools .field{width:100%}.dir .c{display:none}.dir th:nth-child(1){width:46px}.dir th:nth-child(5){width:78px}.dir th:nth-child(6){width:46px}.dir th:nth-child(8){width:32px}.dir td.st{padding:0;text-align:right}
+  .pickb,.pickb .seg{width:100%}.pickb .seg button{flex:1;padding:0 4px}.pickb .seg small{display:none}.pickb select{width:100%}
+  .nums{gap:24px;flex-wrap:wrap}.lead h2{font-size:22px}.read{min-height:66px}
+  .ev .rd{width:auto;padding-left:0;font-size:13px;display:block;padding-bottom:0}.ev tr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;border-top:1px solid var(--line)}.ev .rd{grid-column:1/-1;padding-top:6px}.ev .wl{width:auto}.ev .sets .set{width:36px}.ev .sc{width:auto}
+  .ev h3 time{width:100%;margin:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Tennis Pro</a>
+  <nav aria-label="Main"><a href="index.html">Home</a><a href="players.html" aria-current="page">Players</a><a href="tournaments.html">Tournaments</a><a href="live.html" id="navLive">Live</a><a href="predict.html">Predict</a></nav>
+  <div class="find" role="search"><input class="field" id="q" placeholder="Player or tournament" autocomplete="off" aria-label="Find a player or tournament"><kbd aria-hidden="true">/</kbd><div class="menu" id="results" role="listbox"></div></div>
+  <button class="icon" id="theme" type="button"></button>
+</div></header>
+<div class="today" id="livebar" hidden></div>
+<main id="main">
+  <div class="wrap" id="dirv" hidden>
+    <header class="dirhead"><h1>Players</h1><p id="dirN"></p></header>
+    <div class="tools dirtools"><input class="field" id="df" placeholder="Filter by name" aria-label="Filter by name" autocomplete="off"><div class="seg" id="dw" role="group" aria-label="Players shown"></div><select class="btn" id="dn" aria-label="Country"></select></div>
+    <div id="dir"></div>
+    <footer class="foot"><span id="dfoot"></span><span>Sources: ESPN, TennisMyLife, Jeff Sackmann tennis_atp (CC BY-NC-SA 4.0). <a href="credits.html">Photo credits</a>.</span></footer>
+  </div>
+  <div class="wrap" id="prof" hidden>
+    <a class="back" href="players.html">All players</a>
+    <header class="who1" id="hero"></header>
+    <div class="notice" id="notice" hidden></div>
+    <section class="sec" style="padding-top:22px" aria-labelledby="seasonH">
+      <div class="tools pickb"><select class="btn" id="season" aria-label="Season"></select><div class="seg" id="surf" role="group" aria-label="Surface"></div></div>
+      <div class="lead"><div><h2 id="seasonH"></h2><p class="line" id="line"></p></div><dl class="nums" id="nums"></dl></div>
+      <div class="read" id="read" aria-live="polite"></div>
+      <svg id="chart" tabindex="0" role="img" aria-label="Every match of the season. Use the left and right arrow keys to step through them."></svg>
+      <div class="key" id="key"></div>
+    </section>
+    <div class="cols">
+      <section class="sec" id="matches"></section>
+      <div><section class="sec" id="metrics"></section><section class="sec" id="rank"></section><section class="sec" id="shots"></section></div>
+    </div>
+    <section class="sec" id="career"></section>
+    <footer class="foot" id="foot"></footer>
+  </div>
+</main>
+
+<script src="js/live-core.js"></script>
+<script src="js/site.js"></script>
+<script src="js/livebar.js"></script>
+<script>
+const { $, esc, fmt, pc, initials, avatar, SURF, plural, cc, follow } = UI, dateFmt = UI.day;
+let INDEX = null, NAMES = {}, BYID = {}, SHARDS = {}, cur = null;
+const ORDER = ["Hard", "Clay", "Grass", "Carpet"], MINUS = "−";
+UI.theme($("#theme"));
+
+async function loadIndex(){
+  const r = await fetch("data/players.json"); if (!r.ok) throw new Error("data/players.json is missing");
+  await fetch("data/tournaments.json").then(r => r.json()).then(t => t.forEach(x => NAMES[x.slug] = x.name)).catch(() => {});
+  INDEX = await r.json(); INDEX.players.forEach(p => BYID[p.id] = p);
+}
+async function loadPlayer(id){
+  const k = (+id) % INDEX.meta.shards;
+  if (!SHARDS[k]) SHARDS[k] = await (await fetch(`data/shard_${k}.json`)).json();
+  return SHARDS[k][id];
+}
+
+// ---------- the directory ----------
+const D = { key: "rank", desc: false, who: "r", nat: "", q: "", n: 50 };
+const DV = { rank: p => p.rank ?? 1e5, name: p => UI.norm(UI.surname(p.name)), best: p => p.best ?? 1e5, won: p => p.wl[0], pct: p => p.wl[0] + p.wl[1] >= 20 ? p.wl[0] / (p.wl[0] + p.wl[1]) : -1, last: p => p.last };
+function dir(){
+  const P = INDEX.players, mine = follow.list(), base = P.filter(p => D.who === "r" ? p.rank : D.who === "f" ? mine.includes(p.id) : true), C = {};
+  base.forEach(p => { if (p.country) C[p.country] = (C[p.country] || 0) + 1; }); if (D.nat && !C[D.nat]) D.nat = "";
+  $("#dw").innerHTML = [["r", "Ranked now"], ["a", "All since 2007"], ["f", `Following${mine.length ? ` (${mine.length})` : ""}`]].map(([v, l]) => `<button type="button" data-v="${v}" class="${D.who === v ? "on" : ""}" aria-pressed="${D.who === v}">${l}</button>`).join("");
+  $("#dn").innerHTML = `<option value="">All countries</option>` + Object.entries(C).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c, n]) => `<option value="${esc(c)}" ${c === D.nat ? "selected" : ""}>${esc(UI.country(c))} (${n})</option>`).join("");
+  const t = UI.norm(D.q.trim()), f = DV[D.key], L = base.filter(p => (!D.nat || p.country === D.nat) && (!t || UI.norm(p.name).includes(t)))
+    .sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * (D.desc ? -1 : 1) || (a.rank ?? 1e5) - (b.rank ?? 1e5) || b.wl[0] - a.wl[0]; });
+  const h = UI.th;
+  $("#dirN").textContent = `${plural(L.length, "player")}${D.nat ? ` from ${UI.country(D.nat)}` : ""}${D.who === "r" ? " on the current ATP list" : D.who === "f" ? " you follow" : " with an ATP Tour match since 2007"}`;
+  $("#dir").innerHTML = L.length ? `<table class="t dir fix"><thead><tr>${h(D, "rank", "Rank", "l", false)}${h(D, "name", "Player", "l", false)}<th class="l c">Country</th>${h(D, "best", "Career high", "b", false)}${h(D, "won", "Won–lost")}${h(D, "pct", "Won")}${h(D, "last", "Seasons", "y")}<th><span class="vh">Follow</span></th></tr></thead><tbody>${L.slice(0, D.n).map(p => { const n = p.wl[0] + p.wl[1];
+    return `<tr><td class="n">${p.rank ?? "–"}</td><td class="l"><div class="who">${avatar(p.id, p.name, p.photo)}<a href="#player=${p.id}">${UI.nameFit(p.name)}</a></div></td><td class="l c dim">${esc(UI.country(p.country))}</td><td class="b">${p.best ?? "–"}</td><td>${p.wl[0]}–${p.wl[1]}</td><td>${n >= 20 ? `${Math.round(100 * p.wl[0] / n)}%` : `<span class="dim" title="Fewer than 20 matches">–</span>`}</td><td class="y dim">${p.seasons[0]}${p.seasons.length > 1 ? `–${p.seasons.at(-1)}` : ""}</td><td class="st">${follow.btn(p.id, p.name)}</td></tr>`; }).join("")}</tbody></table>
+    ${L.length > D.n ? `<p style="padding-top:14px"><button class="btn" id="dmore" type="button">Show 50 more</button> <span class="dim sm" style="margin-left:8px">${D.n} of ${fmt(L.length)}</span></p>` : ""}`
+    : `<p class="empty">${D.who === "f" && !mine.length ? "You aren't following anyone yet. Press the star beside a player to keep them in this list." : "No player matches these filters."}</p>`;
+}
+UI.onSort($("#dir"), D, dir);
+$("#dir").addEventListener("click", e => { if (e.target.id === "dmore") { const at = D.n; D.n += 50; dir(); $("#dir").querySelectorAll("tbody a")[at]?.focus({ preventScroll: true }); } });
+$("#df").addEventListener("input", e => { D.q = e.target.value; D.n = 50; dir(); });
+$("#dw").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { D.who = b.dataset.v; D.n = 50; dir(); $(`#dw [data-v="${D.who}"]`).focus(); } });
+$("#dn").addEventListener("change", e => { D.nat = e.target.value; D.n = 50; dir(); });
+document.addEventListener("follow", () => { if (!$("#dirv").hidden && D.who === "f") dir(); });
+
+// ---------- season matches: [date, opponent, won, score from the winner's side, event, surface, round, season] ----------
+function seasonMatches(p, season){
+  return p.matches.filter(r => r[7] === +season).map(r => {
+    const won = !!r[2]; let up = 0, down = 0;
+    const sets = UI.sets(r[3]).map(([x, y, tb]) => { up += +x; down += +y; return { a: won ? x : y, b: won ? y : x, tb }; }), [event, slug] = p.events[r[4]];
+    return { date: r[0], won, opp: r[1], sets, margin: up - down, event: (event || "").replace(/ (presented by|présenté par) .*$/i, ""), slug, surface: SURF[r[5]] || "", round: r[6], title: won && r[6] === "Final" };
+  });
+}
+const scoreHtml = m => m.sets.length ? `<span class="sets">${m.sets.map(s => `<span class="set">${s.a}–${s.b}${s.tb != null ? `<sup>${s.tb}</sup>` : ""}</span>`).join("")}</span>` : `<span class="dim">No score</span>`, roundText = UI.round;
+
+// ---------- who it is ----------
+const active = id => (Date.parse(INDEX.meta.asof) - Date.parse(BYID[id].last)) / 864e5 <= 500;   // the predictor covers recent players only
+function hero(p){
+  const old = BYID[p.id].rank == null, end = old ? new Date(p.last) : new Date(), age = p.dob ? Math.floor((end - new Date(p.dob)) / 3.15576e10) : null, all = BYID[p.id].wl;
+  const facts = [["Ranking", p.current ? `No. ${p.current.rank}` : "Not on the current list"], ["Career high", p.best_rank ? `No. ${p.best_rank}` : null], ["Won–lost", `${all[0]}–${all[1]}`],
+    [old ? "Age at last match" : "Age", age], ["Height", p.height ? `${p.height} cm` : null], ["Plays", p.hand === "R" ? "Right-handed" : p.hand === "L" ? "Left-handed" : null], ["Country", UI.country(p.country)]].filter(f => f[1]);
+  $("#hero").innerHTML = `<div class="pic">${p.photo ? `<img src="img/players/${p.id}.png" alt="">` : `<span aria-hidden="true">${esc(initials(p.name))}</span>`}</div>
+    <div><h1>${esc(p.name)}</h1><dl class="facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
+    <div class="go">${follow.btn(p.id, p.name, true)}${active(p.id) ? `<a class="btn main" href="predict.html#a=${esc(p.id)}">Predict a match</a>` : ""}</div>`;
+}
+const change = (v, unit, since) => v == null ? `<small>no comparison</small>` : `<small class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v > 0 ? "+" : v < 0 ? MINUS : ""}${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 1 })}${unit} ${since}</small>`;
+
+// ---------- the season, match by match ----------
+function paintSurface(){
+  const { s, surf } = cur, have = ORDER.filter(k => s.surfaces[k]);
+  $("#surf").innerHTML = `<button type="button" data-v="" class="${surf ? "" : "on"}" aria-pressed="${!surf}">All surfaces</button>` + have.map(k => { const v = s.surfaces[k];
+    return `<button type="button" data-v="${k}" data-surface="${k}" class="${surf === k ? "on" : ""}" aria-pressed="${surf === k}">${k}<small>${v.w}–${v.l}</small></button>`; }).join("");
+  const r = surf ? s.surfaces[surf] : s, n = r.w + r.l, on = surf ? ` on ${surf.toLowerCase()}` : "";
+  $("#seasonH").textContent = r.l === 0 ? `Unbeaten${on} in ${cur.season}, ${plural(r.w, "win")}` : `${plural(r.w, "win")} and ${plural(r.l, "loss", "losses")}${on} in ${cur.season}`;
+  const won = cur.list.filter(m => m.title).map(m => NAMES[m.slug] || m.event);
+  const bits = [s.titles.length ? `${s.titles.length === 1 ? "Title" : `${s.titles.length} titles`}: <b>${(won.length === s.titles.length ? won : s.titles).map(esc).join(", ")}</b>.` : s.finals ? `${plural(s.finals, "final")}, no title.` : "", s.best_win ? `Best win: <b>${esc(s.best_win.name)}</b>, then No. ${s.best_win.rank}, at ${esc(s.best_win.tournament)}.` : ""];
+  $("#line").innerHTML = bits.filter(Boolean).join(" ");
+  $("#nums").innerHTML = `<div><dt>Matches won</dt><dd>${pc(100 * r.w / n)}</dd>${surf ? `<small>${pc(s.win_pct)} on all surfaces</small>` : change(s.win_pct_change, " points", `on ${cur.season - 1}`)}</div>
+    <div><dt>Ranking points</dt><dd>${fmt(s.rank?.points)}</dd>${s.rank?.change_4w != null ? change(s.rank.change_4w, "", "in 4 weeks") : `<small>${s.rank ? "no 4-week change" : "not ranked"}</small>`}</div>`;
+  $("#key").innerHTML = `<span>Up is a win, down a loss. Taller means a bigger margin in games.</span>` + [...new Set(cur.list.map(m => m.surface).filter(Boolean))].map(k => `<span><i class="sf" data-surface="${k}"></i>${k}</span>`).join("") + (cur.list.some(m => m.title) ? `<span><i class="tt"></i>Title</span>` : "");
+  $("#chart").querySelectorAll("g.m").forEach((g, i) => g.classList.toggle("dim", !!surf && cur.list[i].surface !== surf));
+  const vis = cur.list.map((m, i) => i).filter(i => !surf || cur.list[i].surface === surf);
+  point(vis.at(-1) ?? cur.list.length - 1);
+  results();
+}
+function chart(){
+  const el = $("#chart"), L = cur.list; if (!L.length) { el.style.display = "none"; $("#read").innerHTML = `<span>No match list for this season.</span>`; return; }
+  el.style.display = "";
+  const W = el.clientWidth || 1000, small = W < 560, top = 34, room = small ? 150 : 170, H = top + room + 34;
+  // gap between tournaments, so each run of matches reads as one event
+  const gapN = L.reduce((a, m, i) => a + (i && m.event !== L[i - 1].event ? 1 : 0), 0);
+  const unit = Math.min(W / (L.length + gapN * .7), 34), bw = Math.max(unit - (small ? 1 : 3), 1.5), used = unit * (L.length + gapN * .7);
+  const mu = Math.max(...L.filter(m => m.won).map(m => m.margin), 6), md = Math.max(...L.filter(m => !m.won).map(m => m.margin), 6), k = room / (mu + md), y0 = top + mu * k;
+  let x = Math.max(0, (W - used) / 2); cur.x = [];
+  const months = [], titles = [];
+  const bars = L.map((m, i) => {
+    if (i && m.event !== L[i - 1].event) x += unit * .7;
+    const h = Math.max(m.margin * k, 5), cx = x + unit / 2; cur.x.push(cx);
+    const mo = m.date.slice(5, 7), last = months.at(-1);
+    if (!last || last.mo !== mo) months.push({ mo, x0: x, x1: x + unit, w: +m.won, n: 1 }); else { last.x1 = x + unit; last.n++; last.w += m.won; }
+    if (m.title) titles.push({ x: cx, y: y0 - h, name: NAMES[m.slug] || m.event });
+    const g = `<g class="m" data-surface="${m.surface}"><rect x="${(cx - bw / 2).toFixed(1)}" y="${(m.won ? y0 - h : y0).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--court)"${m.won ? "" : ' fill-opacity=".55"'}/>${m.title ? `<circle cx="${cx}" cy="${y0 - h - 8}" r="4" fill="var(--ink)"/>` : ""}</g>`;
+    x += unit; return g;
+  }).join("");
+  const mName = mo => new Date(2024, +mo - 1, 1).toLocaleDateString("en-GB", { month: "short" });
+  let free = -1;
+  const mText = months.map(o => { const mid = (o.x0 + o.x1) / 2, long = `${mName(o.mo)} ${o.w}–${o.n - o.w}`, t = o.x1 - o.x0 > 66 ? long : mName(o.mo), w = t.length * 6.8;
+    const lx = Math.min(Math.max(mid, w / 2), W - w / 2); if (lx - w / 2 < free + 5) return ""; free = lx + w / 2; return `<text x="${lx}" y="${H - 6}" text-anchor="middle">${t}</text>`; }).join("");
+  let tf = -1;
+  const tText = titles.map(t => { const w = t.name.length * 7.6, lx = Math.min(Math.max(t.x, w / 2), W - w / 2); if (lx - w / 2 < tf + 8) return ""; tf = lx + w / 2; const clear = Math.min(t.y, ...L.map((m, i) => m.won && Math.abs(cur.x[i] - lx) < w / 2 + unit / 2 ? y0 - Math.max(m.margin * k, 5) + 12 : 1e4)); return `<text class="big" x="${lx}" y="${Math.max(clear - 21, 12)}" text-anchor="middle">${esc(t.name)}</text>`; }).join("");
+  el.setAttribute("viewBox", `0 0 ${W} ${H}`); el.style.height = `${H}px`;
+  el.innerHTML = `${bars}<path class="base" d="M0 ${y0}H${W}"/>${tText}${mText}`;
+}
+function point(i){
+  const m = cur.list[i]; if (!m) return; cur.i = i;
+  $("#chart").querySelectorAll("g.m").forEach((g, j) => g.classList.toggle("on", j === i));
+  $("#read").innerHTML = `<b>${m.won ? "Beat" : "Lost to"} ${esc(BYID[m.opp]?.name || "an unlisted player")}</b><b>${m.sets.map(s => `${s.a}–${s.b}${s.tb != null ? `<sup>${s.tb}</sup>` : ""}`).join("&ensp;")}</b><span>${[m.event, roundText(m.round).toLowerCase(), dateFmt(m.date)].filter(Boolean).map(esc).join(", ")}</span>`;
+}
+const nearest = e => { const r = $("#chart").getBoundingClientRect(), x = e.clientX - r.left; let b = 0; cur.x.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(cur.x[b] - x)) b = i; }); return b; };
+$("#chart").addEventListener("pointermove", e => { if (cur?.x?.length) { const i = nearest(e); if (i !== cur.i) point(i); } });
+$("#chart").addEventListener("pointerdown", e => { if (cur?.x?.length) point(nearest(e)); });
+$("#chart").addEventListener("keydown", e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); point(Math.min(Math.max(cur.i + (e.key === "ArrowRight" ? 1 : -1), 0), cur.list.length - 1)); });
+$("#surf").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur.surf = b.dataset.v || null; cur.all = false; paintSurface(); $(`#surf [data-v="${cur.surf || ""}"]`).focus(); } });
+
+// results, one block a tournament, the way a player's activity is listed
+function results(){
+  const G = []; cur.list.forEach(m => { if (cur.surf && m.surface !== cur.surf) return; const g = G.at(-1); if (g && g[0].event === m.event && (Date.parse(m.date) - Date.parse(g.at(-1).date)) / 864e5 < 15) g.push(m); else G.push([m]); });
+  const show = cur.all ? G.slice().reverse() : G.slice(-6).reverse(), lm = cur.s.last_match;
+  const out = g => { const z = g.at(-1), r = roundText(z.round).toLowerCase(); return z.title ? `<em class="ti">Champion</em>` : z.round === "Final" ? "<em>Runner-up</em>" : z.won || !/^(round|quarter|semi)/i.test(z.round) ? `<em>${g.filter(m => m.won).length}–${g.filter(m => !m.won).length}</em>` : `<em>Out in ${/^round/.test(r) ? r : `the ${r}`}</em>`; };
+  $("#matches").innerHTML = `<header><h2>Results</h2><span class="dim sm">${plural(G.length, "tournament")}${cur.surf ? ` on ${cur.surf.toLowerCase()}` : ""}, latest first</span></header>${show.map(g => `<div class="ev"><h3><i class="sf" data-surface="${g[0].surface}"></i>${g[0].slug ? `<a href="tournaments.html#t=${g[0].slug}&y=${cur.season}">${esc(g[0].event)}</a>` : esc(g[0].event)}${out(g)}<time>${g.length > 1 && g[0].date !== g.at(-1).date ? `${dateFmt(g[0].date, false)} to ` : ""}${dateFmt(g.at(-1).date, false)}</time></h3>
+    <table><tbody>${g.slice().reverse().map(m => `<tr><td class="rd">${esc(roundText(m.round))}</td><td class="wl ${m.won ? "" : "l"}">${m.won ? "Won" : "Lost"}</td><td class="op"><a href="#player=${esc(m.opp)}&season=${cur.season}">${esc(BYID[m.opp]?.name || "Unlisted player")}</a>${cc(BYID[m.opp]?.country)}${lm.minutes && m.date === lm.date && m.opp === lm.opp_id ? ` <span class="dim sm">${Math.floor(lm.minutes / 60)}h ${String(lm.minutes % 60).padStart(2, "0")}m</span>` : ""}</td><td class="sc">${scoreHtml(m)}</td></tr>`).join("")}</tbody></table></div>`).join("") || `<p class="empty">No match list for this season.</p>`}
+    ${G.length > 6 ? `<button class="btn more" type="button">${cur.all ? "Show the latest 6" : `Show all ${G.length} tournaments`}</button>` : ""}`;
+  // line the sets up: every score in a block starts in the same column
+  $("#matches").querySelectorAll(".ev").forEach(e => { const S = [...e.querySelectorAll(".sets")], n = Math.max(0, ...S.map(s => s.children.length)); S.forEach(s => { for (let i = s.children.length; i < n; i++) s.insertAdjacentHTML("beforeend", `<span class="set"></span>`); }); });
+}
+$("#matches").addEventListener("click", e => { if (e.target.closest(".more")) { cur.all = !cur.all; results(); if (!cur.all) $("#matches").scrollIntoView({ block: "start" }); } });
+
+// ---------- season figures ----------
+function figures(){
+  const { p, s, season } = cur, sv = s.serve, ch = s.serve_change || {}, n = s.w + s.l;
+  if (sv && sv.first_in != null && sv.first_won != null && sv.second_won != null) {
+    const a = sv.first_in * sv.first_won / 100, c = (100 - sv.first_in) * sv.second_won / 100;
+    const parts = [["w1", a, "First serve in, point won"], ["w2", c, "Second serve, point won"], ["x", 100 - a - c, "Point lost"]];
+    const row = (k, v, d) => `<tr><td class="l">${k}</td><td>${v ?? "–"}</td><td>${d === undefined ? "" : d == null ? `<span class="dim">–</span>` : `<span class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "+" : d < 0 ? MINUS : ""}${Math.abs(d).toFixed(1)}</span>`}</td></tr>`;
+    $("#metrics").innerHTML = `<header><h2>Serve and return</h2><span class="dim sm">${sv.matches >= n ? `All ${n} matches` : `${sv.matches} of ${n} matches`}</span></header>
+      <p class="sm dim">Out of 100 points on serve</p><div class="hundred" role="img" aria-label="${parts.map(q => `${q[2]}: ${Math.round(q[1])}`).join(", ")}">${parts.map(([k, v]) => `<span class="${k}" style="flex:${v} 1 0">${Math.round(v)}</span>`).join("")}</div>
+      <ul class="hkey" aria-hidden="true"><li><i style="background:var(--ink)"></i>Won, first serve</li><li><i style="background:var(--ink-2)"></i>Won, second serve</li><li><i style="background:var(--line-2)"></i>Lost</li></ul>
+      <table class="t st1"><thead><tr><th class="l"><span class="vh">Figure</span></th><th>${season}</th><th>${s.serve_change ? `vs ${season - 1}` : ""}</th></tr></thead><tbody>
+      ${row("Service points won", pc(sv.serve_pts_won), ch.serve_pts_won)}${row("Return points won", pc(sv.return_pts_won), ch.return_pts_won)}
+      ${row("Break points saved", pc(sv.bp_saved), ch.bp_saved)}${row("Break points converted", pc(sv.bp_converted), ch.bp_converted)}
+      ${row("First serves in", pc(sv.first_in), ch.first_in)}${row("First serve points won", pc(sv.first_won), ch.first_won)}${row("Second serve points won", pc(sv.second_won), ch.second_won)}
+      ${row("All points won", pc(sv.total_pts_won), ch.total_pts_won)}${row("Aces per match", sv.aces_pm)}${row("Double faults per match", sv.df_pm)}</tbody></table>`;
+  } else $("#metrics").innerHTML = `<header><h2>Serve and return</h2></header><p class="empty">No serve or return stats were published for this season.</p>`;
+
+  const mo = s.months.filter(m => m.points != null), R = $("#rank"); R.hidden = mo.length < 2;
+  if (mo.length > 1) {
+    const W = 380, H = 128, t = 26, b = 22, v = mo.map(m => m.points), lo = Math.min(...v), hi = Math.max(...v);
+    const X = i => 4 + i / (mo.length - 1) * (W - 8), Y = q => t + (1 - (q - lo) / ((hi - lo) || 1)) * (H - t - b - 12);
+    R.innerHTML = `<header><h2>Ranking points</h2><span class="dim sm">End of each month</span></header>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="From ${fmt(v[0])} points in ${mo[0].m} to ${fmt(v.at(-1))} in ${mo.at(-1).m}"><path d="${v.map((q, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(q).toFixed(1)}`).join("")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+      ${mo.map((m, i) => `<circle cx="${X(i)}" cy="${Y(m.points)}" r="${i === 0 || i === mo.length - 1 ? 4 : 2.5}" fill="var(--ink)"/><circle cx="${X(i)}" cy="${Y(m.points)}" r="13" fill="transparent"><title>${m.m}: ${fmt(m.points)} points, No. ${m.rank}</title></circle>`).join("")}
+      <text class="big" x="0" y="${Y(v[0]) - 11}">${fmt(v[0])}</text><text class="big" x="${W}" y="${Y(v.at(-1)) - 11}" text-anchor="end">${fmt(v.at(-1))}</text>
+      <text x="0" y="${H - 2}">${mo[0].m}, No. ${mo[0].rank}</text><text x="${W}" y="${H - 2}" text-anchor="end">${mo.at(-1).m}, No. ${mo.at(-1).rank}</text></svg>`;
+  }
+  const sh = s.shots; $("#shots").hidden = !sh;
+  if (sh) $("#shots").innerHTML = `<header><h2>Shots played</h2><span class="dim sm">${plural(+sh.charted, "charted match", "charted matches")}</span></header><div class="shots">${[["Forehand", sh.forehand], ["Backhand", sh.backhand], ["Serve", sh.serve], ["At the net", sh.volley]].map(([k, v]) => `<div><span>${k}</span><span><i style="width:${(v || 0) / Math.max(sh.forehand, sh.backhand, sh.serve) * 100}%"></i></span><b>${pc(v)}</b></div>`).join("")}</div>
+    <p class="note">Volunteers charted these matches shot by shot.${sh.charted < 5 ? " It is a small sample, so read it as a rough guide." : ""}</p>`;
+  $("#foot").innerHTML = `<span>Results up to ${dateFmt(INDEX.meta.asof)}.${s.rank ? ` ${season} ranking from the list of ${dateFmt(s.rank.date)}.` : ""}</span><span>Sources: ESPN, TennisMyLife, Jeff Sackmann tennis_atp and Match Charting Project (both CC BY-NC-SA 4.0). ${p.credit ? `Photo of ${esc(p.name)}: <a href="${esc(p.credit.page)}">${esc(p.credit.artist)}</a>, Wikimedia Commons, ${p.credit.licurl ? `<a href="${esc(p.credit.licurl)}">${esc(p.credit.lic)}</a>` : esc(p.credit.lic)}, background removed.` : p.photo ? "Photo from ESPN." : ""} <a href="credits.html">All photo credits</a>.</span>`;
+}
+
+// ---------- every season in one table ----------
+function career(){
+  const { p, season } = cur, Y = Object.entries(p.seasons).sort((a, b) => b[0] - a[0]), surf = ORDER.filter(k => Y.some(([, s]) => s.surfaces[k])), sum = f => Y.reduce((a, [, s]) => a + f(s), 0), wl = (w, l) => w + l ? `${w}–${l}` : `<span class="dim">–</span>`;
+  $("#career").innerHTML = `<header><h2>Career by season</h2><span class="dim sm">Tour-level matches. Choose a year to see it above.</span></header><div class="scroll"><table class="t car"><thead><tr><th class="l">Season</th><th>Rank at end</th><th>Won–lost</th><th>Won</th><th>Titles</th><th>Finals</th>${surf.map(k => `<th><i class="sf" data-surface="${k}" style="margin-right:6px"></i>${k}</th>`).join("")}</tr></thead>
+    <tbody>${Y.map(([y, s]) => `<tr class="${y === season ? "now" : ""}"><td class="l y"><button type="button" data-y="${y}" ${y === season ? 'aria-current="true"' : ""}>${y}</button></td><td>${s.rank ? s.rank.rank : "–"}</td><td><b>${s.w}–${s.l}</b></td><td>${Math.round(s.win_pct)}%</td><td>${s.titles.length || `<span class="dim">–</span>`}</td><td>${s.finals || `<span class="dim">–</span>`}</td>${surf.map(k => `<td>${wl(s.surfaces[k]?.w || 0, s.surfaces[k]?.l || 0)}</td>`).join("")}</tr>`).join("")}</tbody>
+    ${Y.length > 1 ? `<tfoot><tr><td class="l">Total</td><td></td><td>${sum(s => s.w)}–${sum(s => s.l)}</td><td>${Math.round(100 * sum(s => s.w) / sum(s => s.w + s.l))}%</td><td>${sum(s => s.titles.length) || "–"}</td><td>${sum(s => s.finals) || "–"}</td>${surf.map(k => `<td>${wl(sum(s => s.surfaces[k]?.w || 0), sum(s => s.surfaces[k]?.l || 0))}</td>`).join("")}</tr></tfoot>` : ""}</table></div>`;
+}
+$("#career").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b) show(cur.p.id, b.dataset.y).then(() => $("#season").scrollIntoView({ block: "center" })); });
+
+function notice(){
+  const el = $("#notice"), up = cur.p.upcoming; el.hidden = !up;
+  el.innerHTML = up ? `<b>Next: ${esc(up.opp)}</b><span>${esc(up.tournament)}, ${dateFmt(up.date.slice(0, 10))}</span>` : "";
+}
+
+let ticket = 0;
+async function show(id, season){
+  const mine = ++ticket; $("#main").classList.add("loading");
+  const p = await loadPlayer(id);
+  if (mine !== ticket) return;
+  $("#main").classList.remove("loading");
+  if (!p) return;
+  const ys = Object.keys(p.seasons).sort();
+  season = p.seasons[season] ? String(season) : ys.at(-1);
+  $("#dirv").hidden = true; $("#prof").hidden = false;
+  cur = { p, season, s: p.seasons[season], surf: null, all: false, list: seasonMatches(p, season), x: [], i: 0 };
+  $("#season").innerHTML = ys.slice().reverse().map(y => `<option value="${y}" ${y === season ? "selected" : ""}>${y} season</option>`).join("");
+  hero(p); chart(); paintSurface(); figures(); career(); notice(); renderLive();
+  document.title = `${p.name}, ${season} | Tennis Pro`;
+  const h = `#player=${id}&season=${season}`;
+  if (location.hash !== h) history.replaceState(null, "", h);
+}
+$("#season").addEventListener("change", e => cur && show(cur.p.id, e.target.value));
+window.addEventListener("hashchange", () => { fromHash(); scrollTo(0, 0); });
+function fromHash(){
+  const h = new URLSearchParams(location.hash.slice(1)), id = h.get("player");
+  if (!BYID[id]) { cur = null; ticket++; $("#main").classList.remove("loading"); $("#prof").hidden = true; $("#dirv").hidden = false; document.title = "Players | Tennis Pro"; return dir(); }
+  if (!cur || cur.p.id !== id || (h.get("season") && h.get("season") !== cur.season)) return show(id, h.get("season"));
+}
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (cur) { const i = cur.i; chart(); paintSurface(); point(i); } }, 120); });
+
+// ---------- is the player on screen playing today? ----------
+function renderLive(){
+  if (!cur) return;
+  const pm = LiveBar.matches.find(m => m.a.id === cur.p.id || m.b.id === cur.p.id); if (!pm) return;
+  const me = pm.a.id === cur.p.id ? "a" : "b", op = me === "a" ? "b" : "a";
+  const games = pm[me].sets.map((s, i) => `${s.g ?? ""}–${pm[op].sets[i]?.g ?? ""}`).join("  ");
+  const g = pm.state === "in" && pm.pts ? `, ${LiveCore.ptLabel(pm.pts[me])}–${LiveCore.ptLabel(pm.pts[op])} in this game${pm.pts.srv ? `, ${pm.pts.srv === me ? "serving" : "receiving"}` : ""}` : "";
+  $("#notice").hidden = false;
+  $("#notice").innerHTML = `${pm.state === "in" ? '<i class="ldot"></i>' : ""}<b>${pm.state === "in" ? "Playing" : pm.state === "pre" ? "Plays today:" : pm[me].winner ? "Beat" : "Lost to"} ${esc(pm[op].name)}</b><span>${pm.state === "pre" ? `${UI.time(pm.date)}, ` : ""}${esc(games)}${esc(g)} ${esc(pm.event)}, ${esc(pm.round.toLowerCase())}</span><a class="btn main" href="${LiveBar.href(pm)}">Open match</a>`;
+}
+
+loadIndex().then(() => { UI.globalSearch(() => INDEX.players, id => { location.hash = `player=${id}`; }); $("#dfoot").textContent = `Results up to ${dateFmt(INDEX.meta.asof)}. Won–lost counts tour-level matches in this data; the percentage needs at least 20.`; return fromHash(); }).then(() => LiveBar.start(renderLive)).catch(err => { $("#main").innerHTML = UI.failed("The player data", err); });
+</script>
+</body>
+</html>

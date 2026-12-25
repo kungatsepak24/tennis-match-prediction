@@ -1,0 +1,32 @@
+# API keys: never share these
+.apify_token
+.api_tennis_key
+*_token
+*_key
+.env*
+
+# Data from other sources: too large, and some licences don't allow sharing it
+espn_data/
+external/
+dashboard/data/
+*.parquet
+
+# Player photos: ESPN and Wikimedia Commons
+dashboard/img/
+
+# Made while the site runs
+dashboard/predictions_log.json
+
+# Old copies of the design
+design_backup_*/
+
+# Python, notebooks, editors and macOS
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.claude/
+.vscode/
+.idea/
+.DS_Store
